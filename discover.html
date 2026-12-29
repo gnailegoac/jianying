@@ -251,7 +251,7 @@
       const bar=$('#version-summary')
       bar.replaceChildren()
       bar.hidden=true
-      const current=batches.find(b=>b.label==='含楼中楼')
+      const current=batches.find(b=>b.label==='改进后')
       const old=batches.find(b=>b.label==='改进前')
       if(!current||!old||![current,old].includes(active)||!classified(current.stats)||old.stats?.sampled!==current.stats.sampled) return
       bar.append('同批 '+count(current.stats.sampled)+'留言 · 改进前识别出比较留言 ',node('strong',count(old.stats.comparisons)),
@@ -311,7 +311,7 @@
         if(steps.length) dl.append(node('dt',threaded?'一级采样':'采样过程'),node('dd',steps.join('，')))
         if(stop) dl.append(node('dt',threaded?'停止滚动':'停止原因'),node('dd',stop))
         if(threaded){
-          dl.append(node('dt','回复采样'),node('dd','展开 '+expansions+' 次，每帖回复上限 '+count(replyLimit)))
+          dl.append(node('dt','回复采样'),node('dd','展开 '+(expansions??'未知')+' 次，每帖回复上限 '+count(replyLimit)))
           if(replyStop) dl.append(node('dt','停止展开'),node('dd',replyStop))
         }
       }
@@ -391,12 +391,12 @@
       bar.replaceChildren()
       bar.hidden=true
       const rows=countedRows(records)
-      if(!rows.length||!rows.every(r=>r.collection?.mode==='signed-in'&&Number.isSafeInteger(r.collection.firstScreen))) return
+      if(!rows.length||!rows.every(r=>r.collection?.mode==='signed-in')) return
       const before=rows.every(r=>Number.isSafeInteger(r.collection.baseline))
       const sum=fn=>rows.reduce((n,r)=>n+fn(r),0)
       bar.append(node('strong',rows.length+' 条视频对照'))
       if(before) bar.append(node('span','访客首屏 '+count(sum(r=>r.collection.baseline))))
-      bar.append(node('span','登录首屏 '+count(sum(r=>r.collection.firstScreen))))
+      if(rows.every(r=>Number.isSafeInteger(r.collection.firstScreen))) bar.append(node('span','登录首屏 '+count(sum(r=>r.collection.firstScreen))))
       const threaded=rows.some(r=>withReplies(r.collection))
       if(threaded){
         const label=rows.some(r=>r.collection.rounds>0)?'滚动后一级评论 ':'一级评论 '
@@ -496,7 +496,7 @@
             }
             return button
           })
-          menu.append(...choices,node('span','同一批留言，切换查看改进前后的结果。'))
+          menu.append(...choices,node('span','改进前后仅对照同一批历史留言，单独统计。'))
           menu.hidden=false
         }
         render(report,batches)
