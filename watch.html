@@ -64,7 +64,14 @@
     input{flex:1}
     input::placeholder{color:var(--muted)}
     .filters button{padding:0 3px}
-    article{padding:13px 2px 16px;border-bottom:1px solid var(--line)}
+    article{display:flow-root;padding:13px 2px 16px;border-bottom:1px solid var(--line)}
+    article details{clear:both}
+    .preview{float:left;position:relative;width:clamp(74px,11vw,104px);aspect-ratio:3/4;margin:3px 15px 8px 0;overflow:hidden}
+    .preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .preview::after{content:"▶";position:absolute;right:5px;bottom:5px;background:#231f1bd6;color:white;
+      font-size:11px;line-height:24px;text-align:center;padding-left:2px;width:22px;border-radius:50%}
+    .preview:hover::after,.preview:focus-visible::after{background:var(--red)}
+    @media(max-width:630px){.preview{margin-right:10px}}
     .by,.chips,.meta{display:flex;flex-wrap:wrap;gap:4px 13px;align-items:baseline}
     .by b{font-weight:800;color:var(--ink);font-size:16px}
     .new{font-size:12px;font-weight:750;border:1px solid currentColor;padding:0 5px}
@@ -169,7 +176,7 @@
           <div class="bar"><h2 id="people-heading">监测候选</h2><button id="all" aria-pressed="true">全部人物</button></div>
           <div id="candidates"></div>
           <p id="no-people" hidden>暂无监测候选。</p>
-          <p class="note">七日人气按同期净增获赞量排名折算。缺少七日前的记录时沿用上次结果，首次计算前显示待更新。</p>
+          <p class="note">七日人气按同期净增获赞量排名折算。只有取整后的获赞数或缺少七日前的对照时，展示公开粉丝数或上次有效人气及日期。</p>
         </section>
         <section aria-labelledby="video-heading">
           <div class="bar"><h2 id="video-heading">视频线索</h2><span id="count" aria-live="polite"></span></div>
@@ -242,10 +249,12 @@
       button.dataset.person=p.person
       button.setAttribute('aria-pressed','false')
       const head=node('span',null,'person-head')
-      head.append(node('strong',p.person),node('small','七日人气 '+number(p.heat)))
+      const showFans=!valid(p.heat)&&valid(p.followers)
+      const fans=p.followers>=10000&&p.followers%1000===0?(p.followers/10000).toFixed(1)+'万':number(p.followers)
+      head.append(node('strong',p.person),node('small',showFans?'粉丝 '+fans:'七日人气 '+number(p.heat)))
       const stats=node('span',null,'person-stats')
       if(p.topic) stats.append(node('span',p.topic))
-      if(valid(p.followers)) stats.append(node('span','粉丝 '+number(p.followers)))
+      if(!showFans&&valid(p.followers)) stats.append(node('span','粉丝 '+number(p.followers)))
       if(valid(p.likes)) stats.append(node('span','获赞 '+number(p.likes)))
       if(valid(p.heat)&&p.heatAsOf) stats.append(node('span','人气截至 '+p.heatAsOf))
       const foot=node('span',null,'person-foot')
@@ -280,6 +289,18 @@
       box.append(node('summary','评论摘要'),facts)
       return box
     }
+    function addPreview(container,source,row){
+      const id=source?.href.match(/^https:\/\/www\.douyin\.com\/video\/(\d{19})$/)?.[1]
+      if(!id||row.poster!=='media/v'+id+'.jpg') return
+      const preview=source.cloneNode(false),img=node('img')
+      preview.className='preview'
+      img.alt='查看'+row.person+'的影像原帖'
+      if(/^(?:100|\d{1,2})% (?:100|\d{1,2})%$/.test(row.posterPosition)) img.style.objectPosition=row.posterPosition
+      img.onerror=()=>preview.remove()
+      img.src=row.poster
+      preview.append(img)
+      container.prepend(preview)
+    }
     function record(r){
       const article=node('article')
       const top=node('div',null,'line'),by=node('div',null,'by')
@@ -294,6 +315,7 @@
         link.target='_blank'
         link.rel='noopener noreferrer'
         top.append(link)
+        addPreview(article,link,r)
       }
       const meta=node('div',null,'meta')
       if(r.author) meta.append(node('span','发布者 '+r.author))
