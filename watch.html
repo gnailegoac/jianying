@@ -255,7 +255,11 @@
       const stats=node('span',null,'person-stats')
       if(p.topic) stats.append(node('span',p.topic))
       if(!showFans&&valid(p.followers)) stats.append(node('span','粉丝 '+number(p.followers)))
-      if(valid(p.likes)) stats.append(node('span','获赞 '+number(p.likes)))
+      if(valid(p.likes)){
+        const unit=p.likes>=1e8?1e8:p.likes>=1e4?1e4:1
+        const amount=(p.likes/unit).toLocaleString('zh-CN',{maximumFractionDigits:1})
+        stats.append(node('span',unit===1?'获赞 '+amount:'获赞约 '+amount+(unit===1e8?'亿':'万')))
+      }
       if(valid(p.heat)&&p.heatAsOf) stats.append(node('span','人气截至 '+p.heatAsOf))
       const foot=node('span',null,'person-foot')
       const count=rows.filter(scopes.new).length
@@ -339,9 +343,12 @@
       article.append(summary(r))
       return article
     }
-    function show({people,records,checkedAt,errors}){
+    function show({people,records,checkedAt,profileCheckedAt,errors}){
       if(!Array.isArray(people)||!Array.isArray(records)) throw Error()
-      if(localTime(checkedAt)) $('#date').textContent='更新于 '+localTime(checkedAt)+' 北京时间'
+      if(localTime(checkedAt)){
+        const metricsAt=profileCheckedAt&&localTime(profileCheckedAt)
+        $('#date').textContent=metricsAt?'作品监测 '+localTime(checkedAt)+' · 账号指标 '+metricsAt+'（北京时间）':'更新于 '+localTime(checkedAt)+' 北京时间'
+      }
       if(errors?.length){
         for(const err of errors) $('#warning').append(node('p',[err.person,err.message].filter(Boolean).join(' · ')))
         $('#warning').hidden=false
