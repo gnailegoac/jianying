@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f3e7">
+  <meta name="referrer" content="no-referrer">
+  <title>见影 · 网红人气榜</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%23d93423'/%3E%3Cpath d='M3 20Q20 0 37 20Q20 40 3 20' fill='%23fff8e9'/%3E%3Ccircle cx='20' cy='20' r='8'/%3E%3Ccircle cx='23' cy='17' r='3' fill='white'/%3E%3C/svg%3E">
+  <style>:root{
+  color-scheme: light;
+  --paper:#faf5e9;
+  --ink:#231f1b;
+  --red:#d93521;
+  --muted:#70685e;
+  --rule:#cfc5b5;
+  --serif:Georgia,"Times New Roman","Songti SC",SimSun,serif;
+  --display:"PingFang SC","Microsoft YaHei","Heiti SC",system-ui,sans-serif;
+  --edge:clamp(16px,4.8vw,78px);
+  font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei UI",sans-serif;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+  background:var(--paper);
+  scrollbar-gutter:stable;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,h4,p,ol,ul,blockquote{margin:0}
+ol,ul{padding:0;list-style:none}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit;background:none;border:0;padding:0;min-width:0}
+button,select{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #a12b1e;outline-offset:3px}
+button,a{transition:background .17s,color .17s}
+svg,[data-icon]{display:inline-flex;vertical-align:middle;flex-shrink:0}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+input::-webkit-search-cancel-button{display:none}
+::selection{background:#ffd0b5;color:#201909}
+body,dialog{
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.84' numOctaves='3' stitchTiles='stitch' type='fractalNoise'/%3E%3C/filter%3E%3Cpath fill='%23fff' opacity='.115' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+}
+body{min-height:100vh}
+.wrap{width:min(1160px,100% - 2 * var(--edge));margin:auto}
+.mast-brand,.brand,.mast-tools,.plain,.control,.asof,.kicker,.end-mark,.identity,.heat,.verdict,.proof,.prints,.count,.dialog-head,#identity,.post-toolbar,h3,.link,.sheet-caption{display:flex;align-items:center}
+.star{display:inline-block;width:1.05em;aspect-ratio:1;flex:none;background:currentColor;clip-path:polygon(50% 0,61% 35%,100% 50%,61% 61%,50% 100%,39% 61%,0% 50%,39% 35%)}
+
+/* 刊头 */
+.mast{
+  --top:74px;
+  --cover:clamp(175px,20.6vw,260px);
+  --base:clamp(14px,1.9vw,26px);
+  position:relative;display:grid;
+  grid-template-columns:1fr auto auto;
+  grid-template-rows:var(--top) var(--cover);
+  grid-template-areas:"brand search nav" "cover cover cover";
+  align-items:center;
+}
+.mast::after{content:"";height:2px;position:absolute;top:calc(var(--top) - 2px);left:0;right:0;background:var(--ink)}
+.mast-brand{grid-area:brand;gap:18px}
+.brand{gap:6px;transform:skewX(-8deg);font:1000 31px/1 var(--display);letter-spacing:.015em}
+.brand span{-webkit-text-stroke:1px}
+.brand svg{width:52px}
+.demo-note{color:#776b5f;font-size:11px;line-height:1.6;padding:0 6px;border:1px solid #918676;letter-spacing:.06em;white-space:nowrap}
+#lab{color:#a62a1c;border-color:currentColor;text-decoration:none;padding-block:3px}
+#lab:hover{background:var(--red);color:var(--paper)}
+.mast-tools{grid-area:nav;gap:26px;padding-left:28px}
+.plain{gap:7px;font-size:14px;font-weight:650;letter-spacing:.02em;min-height:44px}
+.plain:hover,#clear:hover,.link,.count:hover{color:var(--red)}
+.plain svg{width:18px;height:18px;stroke-width:2}
+.search-box{grid-area:search;width:clamp(200px,21vw,268px);border-bottom:1px solid #736959;gap:10px;height:36px}
+#search{height:100%;width:100%;outline:none;font-size:14px}
+#search::placeholder{color:#70675c}
+#clear{height:100%;color:var(--muted)}
+.search-box:focus-within{color:var(--red);border-color:currentColor}
+#search:focus{color:var(--ink)}
+.cover,.cover-art{grid-area:cover;height:100%;min-width:0}
+.cover{width:50%;position:relative}
+.cover-art{
+  width:50%;justify-self:end;
+  background-size:cover;background-position:50% 46%;background-repeat:no-repeat;
+  mix-blend-mode:multiply;pointer-events:none;
+}
+.headline{height:calc(100% - var(--base) - 40px);display:flex;flex-direction:column;justify-content:center;padding-left:5px}
+.kicker{gap:11px;color:var(--ink);font:800 clamp(10px,1vw,12px)/1 Arial,sans-serif;letter-spacing:.24em;white-space:nowrap}
+.kicker b{height:1px;width:36px;background:currentColor}
+.kicker i{color:var(--red);width:15px}
+h1{
+  width:max-content;font:1000 clamp(54px,6.85vw,87px)/1.12 var(--display);
+  letter-spacing:.022em;white-space:nowrap;margin-top:clamp(12px,1.35vw,17px);
+  transform:skewX(-9deg) scaleX(1.025);transform-origin:left center;
+  -webkit-text-stroke:.027em;
+}
+h1 em{display:inline-block;font-style:normal;position:relative;color:var(--red)}
+h1 em svg{position:absolute;width:118%;height:23%;bottom:-20%;right:-10%;animation:ink .38s ease-out both}
+@keyframes ink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.month-box{
+  position:absolute;left:4px;bottom:var(--base);height:36px;
+  border:1.5px solid var(--ink);box-shadow:2px 2px var(--ink);
+  padding:0 10px;gap:8px;font-weight:700;font-size:14px;white-space:nowrap;
+}
+.month-box:hover,.month-box:focus-within{background:var(--ink);color:var(--paper)}
+.month-box:focus-within{outline:2px solid var(--red);outline-offset:2px}
+#month{position:absolute;inset:0;height:100%;width:100%;opacity:0}
+#month option{color:var(--ink);background:var(--paper)}
+.month-box svg{width:16px;height:16px;stroke-width:2.2}
+.month-box [data-icon=down] svg{width:14px}
+.asof{position:absolute;left:184px;bottom:var(--base);height:36px;font-size:13px;color:#58524a;white-space:pre;gap:7px}
+[data-refresh]{display:grid;place-items:center;height:30px;width:24px}
+[data-refresh]:hover{color:var(--red)}
+[data-refresh] svg{width:16px}
+[data-refresh][aria-busy=true] svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+[data-warning]{background:#ffe2c1;color:#8b3819;padding:12px 20px;font-size:14px;border-top:2px solid currentColor}
+
+/* 榜页 */
+.board{border-bottom:4px double var(--ink)}
+.columns{
+  display:grid;grid-template-columns:8% 25% 18% 13% 22% 14%;
+  align-items:center;padding:0 10px;
+}
+.columns>*{min-width:0}
+.headrow{font-weight:600;letter-spacing:.1em;font-size:14px;min-height:44px;color:var(--paper);background:var(--ink)}
+.headrow>:is(:first-child,:last-child,.heat-head,.post-head){text-align:center}
+.headrow>:nth-child(2),.person .identity{padding-left:16px}
+.heat-head svg{width:14px;height:14px;stroke-width:2.4}
+.person{min-height:96px;padding-block:12px;position:relative;cursor:pointer;transition:background .2s}
+.person+.person{border-top:1px solid var(--rule)}
+.person:hover,.person:focus-within{background-color:#eee4d25e}
+.place{text-align:center;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:5px}
+.number{font:italic 800 35px/1 var(--serif);letter-spacing:-.075em;min-width:1.35em;padding-right:.1em}
+.place :is(.rise,.fall,.new,.flat){font:700 12px/1.1 var(--display);white-space:nowrap}
+.rise,.new{color:#bd301e}
+.fall{color:#16685e}
+.flat{color:#837a69}
+.person:is([value="1"],[value="2"],[value="3"]) .number{color:#cb301f;font-size:40px}
+.identity,#identity{gap:16px;overflow-wrap:anywhere}
+.avatar{width:62px;aspect-ratio:1;overflow:hidden;display:block;flex-shrink:0;background:#f3e3cd;position:relative;border-radius:50%}
+.avatar::after,.print::after{position:absolute;inset:0;content:"";border:1px solid #211a1838;border-radius:inherit;pointer-events:none}
+.tile,.initial{width:100%;height:100%;display:block;background-size:400% 300%;background-repeat:no-repeat}
+.initial{display:grid;place-items:center;font-size:20px;color:var(--red);font-weight:700}
+.avatar img,.post-art img,.print img{object-fit:cover;width:100%;height:100%;display:block}
+.names{min-width:0;padding-right:7px}
+.name{font-family:var(--display);font-weight:800;font-size:18px;line-height:1.4}
+.platform,.metadata,.disclosure,.other,footer{font-size:13px;color:var(--muted)}
+.platform{display:block;margin-top:4px}
+.platform .fresh{display:none}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+[data-tag]{display:inline-block;line-height:1.3;font-size:13px;border:1px solid #cfc3b0;border-radius:3px;padding:4px 8px;color:#51483d;overflow-wrap:anywhere}
+.heat,.proof,.verdict,.count{justify-content:center}
+.heat{gap:6px;font:bold 21px/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.01em}
+.heat svg{fill:var(--red);color:var(--red);width:16px;height:18px}
+.heat{position:relative}
+.heat small{font:11px/1.2 var(--display);position:absolute;top:calc(100% + 4px);white-space:nowrap;color:var(--muted)}
+.proof{gap:10px}
+.prints{padding:3px 0;gap:4px}
+.print{flex:none;width:36px;aspect-ratio:1;position:relative;background:#ece5d5;transition:transform .2s;display:grid;place-items:center}
+.print:hover,.print:focus-visible{transform:rotate(-5deg) scale(1.24);z-index:1;outline:2px solid var(--paper);outline-offset:0;box-shadow:0 3px 9px #2e170c45}
+.play{display:grid;place-items:center;background:#100b08a3;position:absolute;inset:0}
+.play::before{content:"";border:6px solid transparent;border-left:9px solid white;margin-left:7px}
+.count{min-height:44px;font-size:13px;color:#514a43;gap:6px;white-space:nowrap}
+.fresh{white-space:nowrap;line-height:1.4;display:inline-block;background:var(--red);padding:1px 5px;color:var(--paper);font:700 11px/1.5 var(--display);border-radius:2px}
+.g0{--seal:#006858;--stamp-fill:var(--seal);--stamp-text:var(--paper)}
+.g1{--seal:#126854}
+.g2{--seal:#90500a}
+.g3{--seal:#bd3427}
+.g4{--seal:#bf3020;--stamp-fill:var(--seal);--stamp-text:var(--paper)}
+.verdict{gap:13px;justify-self:center;min-height:54px}
+.stamp{
+  display:inline-flex;align-items:center;justify-content:center;position:relative;
+  font:900 17px/1.12 var(--display);white-space:nowrap;letter-spacing:.08em;text-indent:.08em;
+  width:84px;height:38px;color:var(--stamp-text,var(--seal));background:var(--stamp-fill,transparent);
+  border:2px solid var(--seal);border-radius:4px;transform:rotate(-4deg);
+  -webkit-text-stroke:.45px;transition:transform .17s;
+}
+.stamp::after{content:"";position:absolute;inset:2px;border:1px solid currentColor;opacity:.74;border-radius:1px}
+.verdict svg{width:17px;color:#685e54;transition:transform .17s}
+.person:hover .verdict svg{transform:translateX(3px);color:var(--red)}
+.person:hover .stamp,.verdict:focus-visible .stamp{transform:rotate(0) scale(1.08)}
+.empty,.empty-state{text-align:center;color:var(--muted);padding:72px 18px;font-size:15px}
+.empty-state>*{display:block;margin:8px auto}
+.empty-state>svg{width:38px;height:38px;color:var(--red)}
+footer{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:21px 0 44px;flex-wrap:wrap}
+.end-mark{gap:10px;justify-content:center;font:900 17px var(--display);color:var(--ink);transform:skewX(-9deg);position:absolute;left:50%;translate:-50%}
+.end-mark i{color:var(--red);width:10px}
+.end-mark span{width:28px;height:1px;background:currentColor}
+
+/* 内页 */
+.locked{overflow:hidden}
+dialog{
+  color:var(--ink);max-width:calc(100% - 32px);max-height:calc(100dvh - 48px);
+  width:880px;padding:0 30px 20px;overscroll-behavior:contain;
+  border:2px solid var(--ink);box-shadow:6px 6px var(--ink),0 24px 86px #24120b4a;
+}
+dialog::backdrop{background:#21190f96;backdrop-filter:blur(3px)}
+dialog[open]{animation:arrive .19s ease-out}
+@keyframes arrive{from{opacity:.4;transform:translateY(9px)}}
+.dialog-head{justify-content:space-between;gap:12px;position:sticky;top:0;z-index:3;padding:20px 0 15px;background:var(--paper);border-bottom:3px double var(--ink)}
+.icon-button,#zoom button{flex:none;display:grid;place-items:center;min-width:38px;min-height:38px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink)}
+.icon-button svg{stroke-width:2.3}
+.icon-button:hover,#zoom button:hover{background:var(--ink);color:var(--paper)}
+h2{font:900 25px/1.35 var(--display);-webkit-text-stroke:.45px}
+#identity .avatar{width:50px}
+#identity .stamp{flex:none;margin-left:5px}
+#detail[open] .stamp{animation:imprint .22s ease-out .06s both}
+@keyframes imprint{
+  from{transform:rotate(-10deg) scale(1.24);opacity:0}
+  68%{transform:rotate(-4deg) scale(.96);opacity:1}
+  to{transform:rotate(-4deg) scale(1)}
+}
+#explanation{font-size:15px;padding:15px 0;border-bottom:1px solid var(--rule);display:flex;align-items:baseline;gap:10px}
+#explanation::before{content:"观感";display:block;background:var(--red);padding:1px 7px;color:var(--paper);font-size:13px;font-weight:700;flex:none;transform:skewX(-6deg)}
+.post-toolbar{gap:8px;margin:13px 0 12px;font-size:17px}
+.post-toolbar strong{font:800 18px/1.4 var(--display)}
+.post-index{margin:0 6px 0 auto;font:italic bold 19px var(--serif);letter-spacing:.04em}
+.post-toolbar .icon-button{min-width:36px;min-height:34px}
+.post-layout{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:32px}
+.visual,.replies{min-width:0;overflow-wrap:anywhere}
+.frame{
+  --holes:linear-gradient(to right,transparent 0 3px,#ebdfc8 3px 11px,transparent 11px 14px);
+  padding:16px 6px;
+  background:var(--holes) center top 5px/16px 6px repeat-x,var(--holes) center bottom 5px/16px 6px repeat-x,var(--ink)
+}
+.post-art,video,.no-art{display:block;width:100%;aspect-ratio:1;position:relative;overflow:hidden;background:#eee6d7}
+video,.post-art img{background:#181514;object-fit:contain}
+.no-art{display:grid;place-items:center;font-size:13px;color:var(--muted)}
+.post-art{cursor:zoom-in}
+.post-art>span:last-child,#zoom button{position:absolute;right:12px;top:12px;background:#221c17b3;color:white;width:36px;height:36px;display:grid;place-items:center}
+.event{font:800 16px var(--display);margin:13px 0 4px}
+.event .fresh{margin-left:8px;vertical-align:2px}
+.link{gap:5px;margin-top:7px;font-size:14px;width:max-content}
+.link svg{width:15px}
+h3{gap:8px;font:800 17px/1.45 var(--display);margin-bottom:9px}
+h3 svg{color:var(--red);stroke-width:2.3}
+.replies{padding-top:3px}
+.replies p{font-size:15px;line-height:1.85}
+.replies h4{display:flex;gap:12px;align-items:center;font-weight:700;font-size:13px;margin:20px 0 8px;color:#65584c}
+.replies h4::after{content:"";border-top:1px solid var(--rule);flex:auto}
+blockquote{background:#efe7d8c9;padding:13px 15px 13px 38px;font-size:14px;line-height:1.75;position:relative}
+blockquote::before{content:"“";font:700 38px/1 var(--serif);position:absolute;left:10px;top:9px;color:var(--red)}
+blockquote+blockquote{margin-top:7px}
+.replies .other{font-size:14px}
+.disclosure{border-top:1px solid var(--rule);margin-top:20px;padding-top:12px;font-size:12px;text-align:center}
+#zoom{width:min(80dvh,780px,92vw);aspect-ratio:1;overflow:hidden;padding:0;background:transparent;cursor:zoom-out;border:0;box-shadow:none}
+#zoom::backdrop{background:#14100eeb;backdrop-filter:none}
+#zoom img{width:100%;height:100%;object-fit:contain}
+#zoom button{width:44px;height:44px;border:1px solid white}
+#sheet{width:550px}
+.sheet-caption{gap:10px}
+.sheet-caption .star{width:24px;color:var(--red)}
+.sheet-caption h2{transform:skewX(-7deg)}
+#sheet-en{letter-spacing:.18em;color:var(--red);font:800 11px/1 Arial,sans-serif;padding-left:4px}
+#sheet-body{counter-reset:section;overflow-wrap:anywhere}
+#sheet-body p{font-size:14px;line-height:1.85;color:#574f47}
+#sheet-body>p{padding:14px 0 0}
+#sheet-body section+section{border-top:1px dashed #b8ae9f;padding-top:14px}
+#sheet-body section{margin:15px 0 10px;counter-increment:section}
+#sheet-body h3::before{content:counter(section,decimal-leading-zero);color:var(--red);font:italic bold 22px var(--serif);margin-right:2px}
+#sheet-body li{padding:6px 0;font-size:14px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+#sheet-body li span+span{color:var(--muted);flex:none}
+#sheet-body .change{padding:0}
+.change button{display:flex;align-items:center;text-align:left;gap:5px;width:100%;min-height:38px}
+.change button:hover{color:var(--red);background:#f0e6d5}
+.change button span:first-child{margin-right:auto;font-weight:600}
+.change button svg{color:var(--red);width:15px}
+#sheet-body .grade-key{margin:12px 0}
+#sheet-body .grade-key li{justify-content:start;gap:14px}
+#sheet-body .stamp{flex:none;width:72px;height:33px;font-size:15px}
+
+@media(max-width:1100px){
+  :root{--edge:3.6vw}
+  .mast{--top:68px}
+  .asof{left:169px;font-size:12px;gap:3px}
+  .month-box{font-size:13px;padding:0 9px}
+  .columns{padding-inline:4px;grid-template-columns:8% 25% 17% 14% 22% 14%}
+  .headrow>:nth-child(2),.person .identity{padding-left:10px}
+  .identity{gap:11px}
+  .avatar{width:54px}
+  .name{font-size:16px}
+  .heat{font-size:19px;gap:4px}
+  .person{min-height:86px}
+  .tags{gap:4px}
+  [data-tag]{padding:4px 6px;font-size:12px}
+  .proof{gap:7px}
+  .prints{gap:3px}
+  .print{width:30px}
+  .count{gap:4px}
+  .verdict{gap:8px}
+  .stamp{width:76px;height:36px;font-size:16px}
+  .end-mark span{display:none}
+}
+@media(max-width:940px){
+  :root{--edge:2.75vw}
+  .mast{--top:64px;--cover:clamp(175px,21vw,210px)}
+  .kicker{gap:7px;letter-spacing:.19em}
+  .kicker i{width:12px}
+  .headline{height:calc(100% - var(--base) - 35px)}
+  .month-box{height:32px;gap:6px;padding-inline:7px;font-size:12px}
+  .asof{left:151px;height:32px}
+  .mast-tools{gap:17px;padding-left:20px}
+  .mast-brand{gap:12px}
+  .brand{font-size:27px}
+  .brand svg{width:46px}
+  .person .identity,.headrow>:nth-child(2){padding-left:7px}
+  .identity{gap:8px}
+  .columns{grid-template-columns:8% 24% 18% 14% 22% 14%}
+  .headrow{font-size:13px;min-height:42px}
+  .print{width:26px}
+  .count{font-size:12px}
+  .person{min-height:81px}
+  .number{font-size:29px}
+  .person:is([value="1"],[value="2"],[value="3"]) .number{font-size:33px}
+  .name{font-size:15px}
+  .avatar{width:49px}
+  .tags{gap:4px}
+  [data-tag]{font-size:12px;padding:3px 4px}
+  .stamp{width:67px;height:34px;font-size:15px}
+  .heat{font-size:18px}
+  .verdict{gap:4px}
+  .fresh{padding-inline:4px}
+  .end-mark{display:none}
+  dialog{padding-inline:21px}
+  .post-layout{gap:22px}
+}
+@media(max-width:760px){
+  :root{--edge:4vw;scrollbar-gutter:auto}
+  .mast{
+    --top:60px;--cover:clamp(108px,23vw,168px);
+    grid-template-columns:1fr auto;grid-template-rows:var(--top) var(--cover) 63px;
+    grid-template-areas:"brand nav" "cover cover" "search month";
+  }
+  .mast-brand{gap:10px}
+  .brand{font-size:25px;gap:4px;letter-spacing:.01em}
+  .brand svg{width:40px}
+  .demo-note{font-size:10px;padding:0 4px}
+  .mast-tools{gap:16px;padding:0}
+  .plain{font-size:13px;gap:5px;letter-spacing:0}
+  .plain svg{width:16px}
+  .cover{width:53%}
+  .cover-art{width:47%;background-position:42% center}
+  .cover::after{content:"";position:absolute;bottom:0;height:1.5px;background:var(--ink);width:calc(100% / .53)}
+  .headline{height:calc(100% - 34px);padding:0 0 0 2px}
+  .kicker{font-size:clamp(8px,1.6vw,10px);gap:6px;letter-spacing:.15em}
+  .kicker b{width:17px}
+  .kicker i{width:11px}
+  h1{font-size:7.7vw;letter-spacing:.016em;margin-top:9px}
+  .asof{bottom:4px;left:0;height:29px;gap:2px;font-size:12px}
+  .asof svg{width:13px}
+  .search-box{width:calc(100% - 26px);grid-area:search;height:37px;gap:8px}
+  #search{font-size:16px}
+  #search::placeholder{font-size:13px}
+  .month-box{grid-area:month;position:relative;left:auto;bottom:auto;justify-self:end;margin-right:2px;height:35px;font-size:13px;gap:7px}
+  .columns{grid-template-columns:54px minmax(0,1fr) 102px;padding-inline:10px}
+  .headrow{font-size:12px;min-height:35px;letter-spacing:.05em}
+  .headrow>:last-child{grid-column:3}
+  .tag-head,.heat-head,.post-head,.proof{display:none}
+  .person{min-height:98px;padding-block:13px;grid-template-rows:min-content min-content;row-gap:6px}
+  .place{grid-column:1;grid-row:1/3;gap:6px}
+  .identity{grid-column:2;grid-row:1;gap:10px}
+  .person .identity,.headrow>:nth-child(2){padding-left:8px}
+  .tags{grid-column:2;grid-row:2;align-self:start;padding:0 6px 0 8px;gap:5px}
+  .heat{grid-column:3;grid-row:1;align-self:start;font-size:18px;padding-top:3px;gap:4px}
+  .heat svg{width:13px;height:15px}
+  .heat small{top:100%;font-size:9px}
+  .person:has(.heat small){min-height:111px}
+  .verdict{grid-column:3;grid-row:1/3;align-self:end;gap:2px;min-height:42px;margin-bottom:-4px;width:100%}
+  .verdict svg{width:14px}
+  .avatar{width:46px}
+  .name{font-size:16px}
+  .platform{margin-top:3px;font-size:12px}
+  .platform .fresh{display:inline-block;margin-left:5px;padding:0 3px;font-size:10px;vertical-align:1px}
+  .platform .fresh::before{content:"影像 "}
+  .stamp{font-size:15px;height:32px;width:68px}
+  footer{gap:4px;font-size:11px}
+  dialog{max-width:calc(100% - 28px);max-height:calc(100dvh - 36px);padding:0 17px 17px;box-shadow:4px 4px var(--ink)}
+  .dialog-head{padding:13px 0;gap:8px}
+  h2{font-size:20px}
+  #identity{gap:8px}
+  #identity .avatar{width:40px}
+  .post-layout{gap:17px}
+  .icon-button{min-height:40px;min-width:40px}
+  .post-toolbar .icon-button{min-height:36px;min-width:38px}
+  .post-toolbar{margin:10px 0}
+  .post-toolbar strong,h3{font-size:16px}
+  #explanation{font-size:14px;padding:12px 0}
+  .replies p{font-size:14px}
+  .replies h4{margin-top:14px}
+  blockquote{font-size:14px;line-height:1.65}
+}
+@media(max-width:580px){
+  .plain [data-icon]{display:none}
+  .mast{--cover:clamp(105px,25.8vw,144px)}
+  .asof{bottom:2px;font-size:11px;letter-spacing:-.03em}
+  .headline{height:calc(100% - 28px)}
+  .kicker{gap:5px;letter-spacing:.105em}
+  .kicker b{width:14px}
+  .kicker i{width:9px}
+  h1{font-size:8.25vw}
+  .cover-art{background-position:14% center}
+  .post-layout{display:block}
+  .frame{width:min(100%,36dvh);max-width:325px;margin:auto;padding:13px 5px;background-position:center top 4px,center bottom 4px,center;background-size:14px 5px,14px 5px,auto}
+  .visual{text-align:center;margin-bottom:14px;padding-bottom:15px;border-bottom:1px dashed #b8ae9f}
+  .link{margin:5px auto}
+  .event{margin-top:9px;font-size:15px}
+  .disclosure{margin-top:15px}
+  .metadata,.disclosure{font-size:12px}
+  #identity .stamp{margin-left:2px}
+  #detail h2{font-size:17px}
+  #explanation{font-size:13px;gap:7px}
+  #explanation::before{font-size:12px;padding:1px 5px}
+}
+@media(max-width:480px){
+  :root{--edge:3.5vw}
+  .kicker span{display:none}
+  .kicker{gap:6px;letter-spacing:.16em;font-size:9px}
+  .kicker b{order:1;width:25px}
+  .kicker i:last-child{order:2}
+  .mast-tools{gap:13px}
+  .mast{--top:56px;grid-template-rows:var(--top) var(--cover) 58px}
+  .mast-brand{gap:8px}
+  .brand{font-size:23px}
+  .brand svg{width:35px}
+  .search-box{width:calc(100% - 17px)}
+  .month-box{font-size:12px;gap:5px}
+  .columns{grid-template-columns:40px minmax(0,1fr) 80px;padding-inline:6px}
+  .place :is(.rise,.fall,.new,.flat){font-size:11px}
+  .number{font-size:24px}
+  .person:is([value="1"],[value="2"],[value="3"]) .number{font-size:27px}
+  .name{font-size:15px}
+  .avatar{width:43px}
+  .identity{gap:8px}
+  .tags{gap:4px}
+  [data-tag]{font-size:11px;padding:2px 5px}
+  .heat{font-size:16px}
+  .stamp{width:62px;height:31px;font-size:14px}
+  .verdict svg{width:12px}
+  .person{min-height:95px}
+}
+@media(max-width:380px){
+  :root{--edge:3vw}
+  .mast{--cover:98px}
+  .mast-tools{gap:10px}
+  .mast-brand{gap:6px}
+  .brand{font-size:21px}
+  .brand svg{width:30px}
+  .plain{font-size:12px}
+  .kicker{gap:4px;letter-spacing:.06em}
+  .kicker b{width:8px}
+  .asof{font-size:10px;gap:0}
+  .asof [data-refresh]{width:18px}
+  .month-box [data-icon=calendar]{display:none}
+  .columns{grid-template-columns:35px minmax(0,1fr) 73px;padding-inline:4px}
+  .person .identity,.headrow>:nth-child(2),.tags{padding-left:5px}
+  .identity{gap:6px}
+  .avatar{width:39px}
+  .name{font-size:14px}
+  .names{padding:0}
+  .platform{font-size:11px}
+  dialog{padding-inline:12px}
+  #identity .avatar{display:none}
+  #sheet-body .grade-key li{gap:10px}
+  #sheet-en{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+.portraits{background-image:url(assets/portraits.png)}
+.event-one{background-image:url(assets/event-one.png)}
+.event-two{background-image:url(assets/event-two.png)}
+.photographer{background-image:url(assets/photographer.png)}/* 静态站实采导航 */
+.live{display:flex;align-items:center;gap:22px;border-top:1px solid var(--rule);font-size:14px}
+.live b{display:flex;gap:.55em;align-items:center;color:#b82c1d;letter-spacing:.06em}
+.live>span{margin-left:auto;color:var(--muted);font-size:13px}
+.live a{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--ink);font-weight:700;text-decoration:none}
+.live a span{color:var(--red)}
+.live a:hover{color:#b82c1d;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){
+  .live{justify-content:space-between;gap:6px;font-size:13px}
+  .live b{gap:5px;letter-spacing:0}
+  .live>span{font-size:12px}
+  .live a{gap:3px}
+}
+</style>
+</head>
+<body>
+  <header class="wrap mast">
+    <div class="mast-brand">
+      <div class="brand" aria-label="见影">
+        <svg viewBox="0 0 62 44" width="56" height="40" fill="none" aria-hidden="true">
+          <path d="M1 26Q26 -11 59 15Q35 55 1 26Z" fill="currentColor"/>
+          <path d="M8 25Q27 2 52 16Q34 42 8 25Z" fill="var(--paper)"/>
+          <circle cx="30" cy="21" r="13" fill="var(--red)"/>
+          <circle cx="30" cy="21" r="7.5" fill="currentColor"/>
+          <path d="M35 10Q35.4 16 42 16Q35.4 16.6 35 23Q34.5 16.6 28 16Q34.5 16 35 10" fill="var(--paper)"/>
+          <path d="M49 0Q49.4 7.4 57 8Q49.6 8.4 49 16Q48.5 8.4 41 8Q48.5 7.4 49 0" fill="var(--red)"/>
+        </svg>
+        <span>见影</span>
+      </div>
+      <span class="demo-note" id="demo">虚构样例</span>
+      
+    </div>
+    <div class="search-box control"><span data-icon="search"></span>
+      <input id="search" aria-label="搜索网名或标签" type="search" placeholder="搜索网名或标签" autocomplete="off">
+      <button type="button" id="clear" aria-label="清空搜索" hidden><span data-icon="x"></span></button>
+    </div>
+    <nav class="mast-tools" aria-label="榜单导航">
+      <button id="updates" class="plain"><span data-icon="history"></span>更新记录</button>
+      <button id="about" class="plain"><span data-icon="info"></span>榜单说明</button>
+    </nav>
+    <div class="cover">
+      <div class="headline">
+        <div class="kicker" aria-hidden="true"><i class="star"></i><span>JIANYING</span><b></b> MONTHLY CHART <i class="star"></i></div>
+        <h1>网红<em>人气榜<svg viewBox="0 0 320 23" preserveAspectRatio="none" aria-hidden="true"><path d="M1 21C72 4 211 -6 314 8L302 11L320 14C206 6 71 13 1 21M67 20Q199 7 273 17Q190 14 67 20" fill="currentColor"/></svg></em></h1>
+      </div>
+      <div class="asof"><span id="asof">正在读取榜单</span>
+        
+      </div>
+    </div>
+    <div class="cover-art photographer" aria-hidden="true"></div>
+    <label class="month-box control">
+      <span data-icon="calendar"></span><span id="issue" aria-hidden="true"></span><span data-icon="down"></span>
+      <select id="month" aria-label="选择榜单月份"></select>
+    </label>
+  </header>
+  <main class="wrap"><nav class="live" aria-label="页面导航"><b aria-current="page"><i class="star"></i> 榜单样例</b><span>抖音实采</span><a href="watch.html">动态监测 <span aria-hidden="true">↗</span></a><a href="discover.html">影像线索 <span aria-hidden="true">↗</span></a></nav>
+    <div data-warning role="alert" hidden></div>
+    <div id="status" class="sr" role="status" aria-live="polite"></div>
+    <section class="board" aria-label="按人气值从高到低排列">
+      <div class="columns headrow" aria-hidden="true">
+        <span>排名</span><span>创作者</span><span class="tag-head">主打标签</span>
+        <span class="heat-head">人气值 <span data-icon="sort"></span></span>
+        <span class="post-head">第三方影像</span><span>评论区观感</span>
+      </div>
+      <ol id="rows"></ol>
+      <div class="empty" id="empty" hidden></div>
+    </section>
+    <footer>
+      <div class="end-mark" aria-hidden="true"><span></span><i class="star"></i> 见影 <i class="star"></i><span></span></div>
+      <span id="footnote">人物、影像和留言均为虚构示例。</span>
+      <span>五档仅归纳第三方原帖下的评论。整容不影响档位。</span>
+      
+      
+      
+    </footer>
+  </main>
+  <dialog id="detail" aria-labelledby="detail-name">
+    <div class="dialog-head">
+      <div id="identity"></div>
+      <button class="icon-button" data-close aria-label="关闭详情" autofocus><span data-icon="x"></span></button>
+    </div>
+    <div id="explanation"></div>
+    <section id="post"></section>
+  </dialog>
+  <dialog id="zoom" aria-label="放大影像"></dialog>
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <div class="dialog-head">
+      <div class="sheet-caption"><i class="star" aria-hidden="true"></i><h2 id="sheet-title"></h2><span id="sheet-en" aria-hidden="true"></span></div>
+      <button class="icon-button" data-close aria-label="关闭" autofocus><span data-icon="x"></span></button>
+    </div>
+    <div id="sheet-body"></div>
+  </dialog>
+  <noscript>查看人气榜需要启用 JavaScript。</noscript>
+  <script id="embedded" type="application/json">{"demo":true,"version":1,"rightsEpoch":0,"updatedAt":"2026-12-29T12:00:00+08:00","people":[{"id":"p04","name":"阿棠跳格子","platform":"快手","tags":["运动风","元气"],"tile":3},{"id":"p02","name":"岚岚在路上","platform":"小红书","tags":["清冷感","长腿"],"tile":1},{"id":"p03","name":"泡芙小满","platform":"哔哩哔哩","tags":["甜酷","舞蹈"],"tile":2},{"id":"p07","name":"苏栗晒太阳","platform":"小红书","tags":["氛围感","松弛感"],"tile":6},{"id":"p06","name":"西柚卷卷","platform":"抖音","tags":["穿搭","S 型身材"],"tile":5},{"id":"p10","name":"屿安小调","platform":"哔哩哔哩","tags":["高颜值","清冷感"],"tile":9},{"id":"p12","name":"晴也不打烊","platform":"抖音","tags":["高颜值","运动风"],"tile":11},{"id":"p05","name":"梨映Mia","platform":"小红书","tags":["高颜值","港风"],"tile":4},{"id":"p09","name":"小汐不熬夜","platform":"快手","tags":["纯欲风","邻家感"],"tile":8},{"id":"p08","name":"夏浅三分","platform":"抖音","tags":["长腿","复古风"],"tile":7},{"id":"p01","name":"柚禾慢半拍","platform":"抖音","tags":["高颜值","纯欲风"],"tile":0},{"id":"p11","name":"桃眠日记","platform":"小红书","tags":["甜美","穿搭"],"tile":10}],"snapshots":[{"month":"2026-10","asOf":"2026-10-31","capacity":10,"entries":[{"id":"p04","heat":9746},{"id":"p02","heat":9412},{"id":"p03","heat":8987},{"id":"p07","heat":8873},{"id":"p06","heat":8254},{"id":"p10","heat":8023},{"id":"p12","heat":7948},{"id":"p05","heat":7826},{"id":"p09","heat":7419},{"id":"p08","heat":7230}]},{"month":"2026-11","asOf":"2026-11-30","capacity":10,"entries":[{"id":"p03","heat":9712},{"id":"p02","heat":9521},{"id":"p04","heat":9298},{"id":"p01","heat":9163},{"id":"p05","heat":8912},{"id":"p06","heat":8468},{"id":"p08","heat":8187},{"id":"p07","heat":8056},{"id":"p10","heat":7014},{"id":"p09","heat":6522}]},{"month":"2026-12","asOf":"2026-12-29","capacity":10,"entries":[{"id":"p01","heat":9862},{"id":"p02","heat":9635},{"id":"p03","heat":9470},{"id":"p04","heat":9276},{"id":"p11","heat":9098},{"id":"p05","heat":8917},{"id":"p06","heat":8752},{"id":"p07","heat":8540},{"id":"p12","heat":8386},{"id":"p08","heat":8012}]}],"evidence":[{"id":"e19","personId":"p10","sourceId":"camera-19","originId":"origin-19","source":"独立摄影师","platform":"小红书","event":"秋日雕塑公园开放日","date":"2026-10-03","added":"2026-10-05","atlas":2,"status":"published","independent":true,"opinion":"真","summary":"2 名独立留言者认为现场与同期作品基本贴合。","comments":["她这周去美术馆的视频里也是这样，挺像。","跟她刚发的逛展视频是一个感觉，没有想象中的落差。"]},{"id":"e09","personId":"p04","sourceId":"camera-09","originId":"origin-09","source":"独立摄影师","platform":"小红书","event":"秋季跑步节","date":"2026-10-11","added":"2026-10-13","atlas":2,"status":"published","independent":true,"opinion":"假","summary":"2 名独立留言者认为滤镜、后期使外形与现场有明显反差。","comments":["她这周打卡那张，感觉长腿滤镜开得挺大，跟这里差不少。","我刚看了她自己发的终点照，跟这张差得蛮多，像是后期拉过。"]},{"id":"e18","personId":"p09","sourceId":"camera-18","originId":"origin-18","source":"现场观众","platform":"快手","event":"街巷摄影生活节","date":"2026-10-14","added":"2026-10-16","atlas":1,"status":"published","independent":true,"opinion":"真","summary":"2 名独立留言者认为现场与同期作品基本贴合。","comments":["刚刷完她这周的早餐视频，换套衣服我也认得，样子差不多。","比她前两天发的日常涂了深一点的口红，整体挺像的。"]},{"id":"e23","personId":"p12","sourceId":"camera-23","originId":"origin-23","source":"现场观众","platform":"小红书","event":"户外运动公开日","date":"2026-10-15","added":"2026-10-17","atlas":2,"status":"published","independent":true,"opinion":"不好说","reason":"评论不足","summary":"能判断倾向的独立留言者不足 2 人，暂时无法归纳。","comments":[]},{"id":"e07","personId":"p03","sourceId":"camera-07","originId":"origin-07","source":"观众直拍","platform":"哔哩哔哩","event":"街舞公开课","date":"2026-10-17","added":"2026-10-19","atlas":2,"status":"published","independent":true,"opinion":"真","summary":"2 名独立留言者认为现场与同期作品基本贴合。","comments":["她最近教这支舞的时候脸就这样，我看跟这段差不多。","跟月初发的练习室版挺像的，尤其低头再抬头这里。"]},{"id":"e13","personId":"p06","sourceId":"camera-13","originId":"origin-13","source":"独立摄影师","platform":"哔哩哔哩","event":"旧衣交换日","date":"2026-10-18","added":"2026-10-20","atlas":2,"status":"published","independent":true,"opinion":"不好说","reason":"反差原因不明","summary":"有留言提到现场和同期作品存在差异，但没有说清造成差异的原因。","comments":["翻了下她月初拍的换季穿搭，跟这边感觉不太一样。","同一身外套，跟她自己发出来的那组图看起来差不少。"]},{"id":"e11","personId":"p05","sourceId":"camera-11","originId":"origin-11","source":"现场观众","platform":"抖音","event":"经典影像沙龙","date":"2026-10-20","added":"2026-10-22","atlas":2,"status":"published","independent":true,"opinion":"忒假","summary":"2 名独立留言者认为滤镜使外形与现场有极大反差。","comments":["她月初发的短片我看了好多遍，这里差点没认出来，感觉那几条美颜开太狠了。","这个月她自己发的特写像是滤镜把眼睛放大了好几圈，跟现场完全两个人。"]},{"id":"e16","personId":"p08","sourceId":"camera-16","originId":"origin-16","source":"现场观众","platform":"哔哩哔哩","event":"复古衣橱展","date":"2026-10-23","added":"2026-10-24","withdrawn":"2026-12-12","atlas":1,"status":"published","independent":true,"opinion":"真","summary":"2 名独立留言者认为现场与同期作品基本贴合。","comments":["她自己发的那套西装跟现场穿出来效果差不多，比例也挺像的。","刚翻到她这周的西装短片，感觉就是同一个样子。"]},{"id":"e14","personId":"p07","sourceId":"camera-14","originId":"origin-14","source":"独立摄影师","platform":"抖音","event":"河畔读书会","date":"2026-10-26","added":"2026-10-27","atlas":1,"status":"published","independent":true,"opinion":"真","summary":"2 名独立留言者认为现场与同期作品基本贴合。","comments":["她最近读诗那条也是这边侧脸，跟照片里差不多。","和她上周聊书单的视频挺像，笑起来眼睛还是弯弯的。"]},{"id":"e03","personId":"p01","sourceId":"camera-03","originId":"origin-03","source":"媒体采访","platform":"微博","event":"秋日创作分享会","date":"2026-11-06","added":"2026-11-08","atlas":0,"status":"published","independent":true,"opinion":"顶真","summary":"2 名独立留言者认为现场与同期作品几乎一模一样。","comments":["这个采访跟她月初的问答放一块儿，我看不出区别。","她一边想一边笑那一下，跟自己视频里简直一个样。"]},{"id":"e15","personId":"p07","sourceId":"camera-15","originId":"origin-15","source":"现场观众","platform":"微博","event":"秋日书店分享会","date":"2026-11-09","added":"2026-11-11","withdrawn":"2026-12-04","atlas":2,"status":"published","independent":true,"opinion":"假","summary":"2 名独立留言者认为滤镜使外形与现场有明显反差。","comments":["和她前天发的那张自拍差别挺大，我觉得自拍开了很强的瘦脸滤镜。","她最近发的书店打卡照脸窄了一圈，感觉那张的美颜下手有点重。"]},{"id":"e05","personId":"p02","sourceId":"camera-05","originId":"origin-05","source":"独立摄影师","platform":"小红书","event":"秋末徒步分享会","date":"2026-11-13","added":"2026-11-15","atlas":2,"status":"published","independent":true,"opinion":"真","summary":"2 名独立留言者认为现场与同期作品基本贴合。","comments":["她上周发那组山顶照，跟这张合影里的身形差不多。","我还去翻了她那组背包照，站起来基本就这样。"]},{"id":"e08","personId":"p04","sourceId":"camera-08","originId":"origin-08","source":"观众直拍","platform":"微博","event":"城市夜跑接力赛","date":"2026-11-16","added":"2026-11-17","atlas":1,"status":"published","independent":true,"opinion":"假","summary":"2 名独立留言者认为后期使外形与现场有明显反差。","comments":["她上周自己发的训练照里腿长不少，我觉得那组后期拉得有点多。","拿她最近发的起跑照比了下，落差挺明显，感觉是修图把腿拉长了。"]},{"id":"e02","personId":"p01","sourceId":"camera-02","originId":"origin-02","source":"独立摄影师","platform":"哔哩哔哩","event":"南岸摄影周","date":"2026-11-19","added":"2026-11-20","atlas":2,"status":"published","independent":true,"opinion":"顶真","summary":"2 名独立留言者认为现场与同期作品几乎一模一样。","comments":["她转头看镜头这下，跟前两天那条咖啡店视频完全一样。","原来她主页里那个侧脸就是本人，换谁拍都没差。"]},{"id":"e20","personId":"p10","sourceId":"camera-20","originId":"origin-20","source":"媒体采访","platform":"微博","event":"陶艺创作分享会","date":"2026-11-21","added":"2026-11-23","atlas":1,"status":"published","independent":true,"opinion":"真","summary":"2 名独立留言者认为现场与同期作品基本贴合。","comments":["她最近那条手作花絮，笑起来不就这样吗？","视频里妆稍微浓点，但我看她说话的样子没什么差别。"]},{"id":"e04","personId":"p02","sourceId":"camera-04","originId":"origin-04","source":"现场观众","platform":"抖音","event":"江畔露营节","date":"2026-11-24","added":"2026-11-25","atlas":1,"status":"published","independent":true,"opinion":"真","summary":"2 名独立留言者认为现场与同期作品基本贴合。","comments":["跟她前几天搭帐篷那条没啥差别，侧脸特别像。","发型换了，跟主页那条还是挺像的。"],"reviews":[{"effective":"2026-12-19","opinion":"真","summary":"2 名独立留言者认为现场与同期作品基本贴合。","comments":["跟她前几天搭帐篷那条没啥差别，侧脸特别像。","刚看完她那期露营视频，再来看现场，脸型跟视频里基本一样。"]}]},{"id":"e22","personId":"p11","sourceId":"camera-22","originId":"origin-22","source":"独立摄影师","platform":"小红书","event":"甜点分享日","date":"2026-10-08","added":"2026-12-02","atlas":2,"status":"published","independent":true,"opinion":"真","summary":"2 名独立留言者认为现场与同期作品基本贴合。","comments":["她国庆发的那段探店也是这个样子，脸型挺像的。","我在她的甜品视频里见过这身，和这张看着差不多。"]},{"id":"e12","personId":"p06","sourceId":"camera-12","originId":"origin-12","source":"观众直拍","platform":"小红书","event":"暖冬穿搭市集","date":"2026-12-07","added":"2026-12-09","atlas":1,"status":"published","independent":true,"opinion":"不好说","reason":"反差原因不明","summary":"有留言提到现场和同期作品存在差异，但没有说清造成差异的原因。","comments":["跟上周那条试大衣的视频差挺多的，我也说不上来是哪里。","刷到这段我愣了一下，跟她最近晒的照片看着不太一样。"]},{"id":"e06","personId":"p03","sourceId":"camera-06","originId":"origin-06","source":"媒体采访","platform":"抖音","event":"冬季舞蹈交流日","date":"2026-12-12","added":"2026-12-14","atlas":1,"status":"published","independent":true,"opinion":"假","summary":"2 名独立留言者认为滤镜使外形与现场有明显反差。","comments":["她这周发的那段独舞看着脸小好多，我觉得瘦脸滤镜开重了。","采访里下巴没那么尖，跟她上周练舞那条差挺大，感觉是那条的滤镜。"]},{"id":"e10","personId":"p05","sourceId":"camera-10","originId":"origin-10","source":"媒体采访","platform":"微博","event":"城市复古电影周","date":"2026-12-16","added":"2026-12-18","atlas":1,"status":"published","independent":true,"opinion":"忒假","summary":"2 名独立留言者认为滤镜、化妆使外形与现场有极大反差。","comments":["昨天刷到她演示那个妆，感觉修容加上瘦脸滤镜把脸型改得我都认不出了。","平时看她最近那几条，感觉滤镜像换了张脸。看采访我是真没认出来。"]},{"id":"e21","personId":"p11","sourceId":"camera-21","originId":"origin-21","source":"观众直拍","platform":"抖音","event":"冬日烘焙市集","date":"2026-12-20","added":"2026-12-22","atlas":1,"status":"published","independent":true,"opinion":"真","summary":"2 名独立留言者认为现场与同期作品基本贴合。","comments":["刚照她上周的视频做了饼干，看这个直拍就觉得跟教程里挺像的。","我觉得鼻子和脸型基本没变化，就是这里的妆淡一点。"]},{"id":"e01","personId":"p01","sourceId":"camera-01","originId":"origin-01","source":"观众直拍","platform":"小红书","event":"冬日花市见面会","date":"2026-12-21","added":"2026-12-23","atlas":1,"status":"published","independent":true,"opinion":"顶真","summary":"2 名独立留言者认为现场与同期作品几乎一模一样。","comments":["刚看过她包花那条，抬头笑的这一下，简直跟视频里一模一样。","这就是我昨天刷到的那张脸啊，侧过来也没什么两样。"]},{"id":"e24","personId":"p12","sourceId":"camera-24","originId":"origin-24","source":"媒体采访","platform":"哔哩哔哩","event":"冬日骑行节","date":"2026-12-25","added":"2026-12-27","atlas":1,"status":"published","independent":true,"opinion":"不好说","reason":"评论不足","summary":"能判断倾向的独立留言者不足 2 人，暂时无法归纳。","comments":[]}]}</script>
+  <script>(() => {
+  'use strict';
+
+  const months = data => data.snapshots.map(s => s.month).sort().reverse();
+
+  const gradeNames = Object.freeze(['顶真','真','不好说','假','忒假']);
+  function validate(d) {
+    const check = b => { if (!b) throw new Error('榜单数据格式错误'); };
+    const isDate = value => typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+      && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
+    const hasSummary = e => gradeNames.includes(e.opinion) && typeof e.summary==='string' && Array.isArray(e.comments);
+    check(Array.isArray(d?.people) && Array.isArray(d?.snapshots) && d.snapshots.length && Array.isArray(d.evidence));
+    const ids = new Set(d.people.map(p => p.id));
+    check(ids.size === d.people.length && d.people.every(p => typeof p.id === 'string' && p.id && typeof p.name === 'string' && Array.isArray(p.tags)));
+    const all = months(d);
+    check(new Set(all).size === all.length);
+    for (const s of d.snapshots) {
+      check(isDate(s.asOf) && s.asOf.slice(0,7) === s.month && Array.isArray(s.entries) && s.entries.length);
+      check(s.capacity === undefined || (Number.isSafeInteger(s.capacity) && s.capacity > 0));
+      check(new Set(s.entries.map(e => e.id)).size === s.entries.length);
+      check(s.entries.every(e => ids.has(e.id) && (Number.isFinite(e.heat) && e.heat >= 0 || e.heat === null) && (!e.heatAsOf || (isDate(e.heatAsOf) && e.heatAsOf <= s.asOf))));
+    }
+    for (const e of d.evidence) {
+      check(typeof e.id === 'string' && ids.has(e.personId));
+      if(e.status !== 'published' || !e.independent) continue;
+      check(hasSummary(e) && isDate(e.date) && isDate(e.added) && (!e.withdrawn || isDate(e.withdrawn)));
+      if (e.reviews !== undefined) {
+        check(Array.isArray(e.reviews) && e.reviews.every(r=>hasSummary(r) && isDate(r.effective) && r.effective>=e.added));
+        check(new Set(e.reviews.map(r=>r.effective)).size===e.reviews.length);
+      }
+    }
+  }
+
+  // 名次按历史递推。相同人气时沿用上一期顺序，新入榜者再按固定编号排。
+  function ranked({ entries, capacity }, previous) {
+    const heat = entry => entry.heat ?? -Infinity;
+    const prior = entry => previous.get(entry.id) ?? Infinity;
+    return [...entries].sort((a, b) =>
+      heat(b) - heat(a) || prior(a) - prior(b) || a.id.localeCompare(b.id, 'en')
+    ).slice(0, Math.max(0, capacity ?? entries.length));
+  }
+
+  function reviewedAt(post, asOf) {
+    const { reviews = [], ...original } = post;
+    const latest = reviews.reduce((best, review) => review.effective <= asOf &&
+      (!best || review.effective > best.effective) ? review : best, null);
+    if (!latest) return original;
+    const { effective, opinion, reason, summary, comments, other } = latest;
+    return { ...original, reviewed: effective, opinion, reason, summary, comments, other };
+  }
+
+  // 先合并同源记录，再检查原帖的撤回日期，防止转载取代已撤回的原帖。
+  function visibleByPerson(evidence, asOf) {
+    const byPerson = new Map();
+    for (const post of evidence) {
+      if (post.independent !== true || post.status !== 'published' ||
+          !post.sourceId || !post.originId || !post.date || !post.added ||
+          post.date > asOf || post.added > asOf) continue;
+      if (!byPerson.has(post.personId)) byPerson.set(post.personId, new Map());
+      const originals = byPerson.get(post.personId);
+      const first = originals.get(post.originId);
+      if (!first || post.added < first.added ||
+          (post.added === first.added && post.id < first.id)) {
+        originals.set(post.originId, post);
+      }
+    }
+    for (const originals of byPerson.values()) {
+      for (const [id, post] of originals) {
+        if (post.withdrawn && post.withdrawn <= asOf) originals.delete(id);
+        else if (post.reviews) originals.set(id, reviewedAt(post, asOf));
+      }
+    }
+    return byPerson;
+  }
+
+  // 只使用发布前已经审核的评论归纳。原文、影像、标签与热度均不参加判断。
+  function combine(votes, minStrong) {
+    const positive = votes.filter(v => v.opinion === '顶真' || v.opinion === '真');
+    const negative = votes.filter(v => v.opinion === '忒假' || v.opinion === '假');
+    const hasReason = reason => votes.some(v => v.opinion === '不好说' && v.reason === reason);
+    if ((positive.length && negative.length) || hasReason('意见分歧')) {
+      return { opinion: '不好说', reason: '意见分歧' };
+    }
+    if (!positive.length && !negative.length) {
+      return { opinion: '不好说', reason: hasReason('反差原因不明') ? '反差原因不明' : '评论不足' };
+    }
+    const [side, strong, normal] = positive.length
+      ? [positive, '顶真', '真']
+      : [negative, '忒假', '假'];
+    const unanimous = side.length >= minStrong && side.every(v => v.opinion === strong);
+    return { opinion: unanimous ? strong : normal, reason: '' };
+  }
+
+  function evaluate(posts) {
+    if (!posts.length) return { verdict: '不好说', reason: '缺少独立来源' };
+    const groups = new Map();
+    for (const post of posts) {
+      if (!groups.has(post.sourceId)) groups.set(post.sourceId, []);
+      groups.get(post.sourceId).push(post);
+    }
+    const sources = Array.from(groups.values(), votes => combine(votes, 1));
+    const consensus = combine(sources, 2);
+    return { verdict: consensus.opinion, reason: consensus.reason };
+  }
+
+  function list(data, month = months(data)[0]) {
+    const snapshots = data.snapshots.filter(s => s.month <= month)
+      .sort((a, b) => a.month.localeCompare(b.month));
+    const current = snapshots.at(-1);
+    if (!current || current.month !== month) return [];
+    const previous = snapshots.at(-2);
+    let priorRanks = new Map();
+    const everRanked = new Set();
+    for (const snapshot of snapshots.slice(0, -1)) {
+      const order = ranked(snapshot, priorRanks);
+      priorRanks = new Map(order.map((entry, i) => [entry.id, i + 1]));
+      for (const { id } of order) everRanked.add(id);
+    }
+    const people = new Map(data.people.map(p => [p.id, p]));
+    const visible = visibleByPerson(data.evidence, current.asOf);
+    const before = previous && visibleByPerson(data.evidence, previous.asOf);
+    return ranked(current, priorRanks).map(({ id, heat, heatAsOf }, i) => {
+      const previousRank = priorRanks.get(id) ?? null;
+      const posts = Array.from(visible.get(id)?.values() ?? []).sort((a, b) =>
+        b.added.localeCompare(a.added) || b.date.localeCompare(a.date) || a.id.localeCompare(b.id)
+      );
+      const newEvidenceCount = previousRank === null ? 0 :
+        posts.filter(p => !before.get(id)?.has(p.originId)).length;
+      return {
+        ...people.get(id), heat, ...(heatAsOf ? { heatAsOf } : {}), rank: i + 1, previousRank,
+        isNew: !!previous && !everRanked.has(id),
+        isReturning: previousRank === null && everRanked.has(id),
+        ...evaluate(posts), posts, newEvidenceCount,
+      };
+    });
+  }
+
+  const api = Object.freeze({ months, list, validate, gradeNames, evaluate });
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else globalThis.BoardModel = api;
+})();
+</script>
+  <script>(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const {list, months, validate, gradeNames} = window.BoardModel;
+  const board = $('#rows'), search = $('#search'), month = $('#month');
+  const detail = $('#detail'), zoom = $('#zoom'), sheet = $('#sheet');
+  const online=false;
+  const glyphs = {
+    history: 'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2',
+    info: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0M12 11v5M12 7.8v.1',
+    calendar: 'M7 3v4m10-4v4M3 10h18M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2Z',
+    down: 'M6 9l6 6 6-6', right: 'M9 5l7 7-7 7', left: 'M15 5l-7 7 7 7',
+    x: 'm6 6 12 12M6 18 18 6', sort: 'M12 4v16m-6-6 6 6 6-6',
+    image: 'M4 5h16q1 0 1 1v12q0 1-1 1H4q-1 0-1-1V6q0-1 1-1Zm-1 12 4-4 4 4 5-6 5 5M10 10a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0',
+    refresh: 'M3 11a9 9 0 0 1 16-5l2 3m0-6v6h-6m6 4a9 9 0 0 1-16 5l-2-3m0 6v-6h6',
+    search: 'M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM16 16l5 5',
+    expand: 'M14 4h6v6M4 14v6h6M20 4l-6 6M4 20l6-6',
+    external: 'M14 4h6v6M20 4 10 14M10 5H5q-1 0-1 1v13q0 1 1 1h13q1 0 1-1v-5',
+    chat: 'M12 3c6 0 10 3.5 10 8.5S18 20 12 20q-1.7 0-3-.4L3 22l1.3-5.2A8 8 0 0 1 2 11.5C2 6.5 6 3 12 3ZM8 10h8m-8 4h5',
+    flame:'M12 2q0 4-4 8c-1 1-2 2-2 3l-1-3C1 20 9 22 12 22c7 0 10-7 6-13l-1 3Q17 6 12 2Z'
+  };
+  const icon = n => '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyphs[n]+'"/></svg>';
+  document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+  const esc = x => String(x ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+  const period = m => m.slice(0,4)+' 年 '+Number(m.slice(5))+' 月';
+  const date = d => d.replaceAll('-', '.');
+  const gradeClass = g => 'g'+gradeNames.indexOf(g);
+  let data, current = [], prev = [], activeId = null, postIndex = 0;
+  // 发布端提供已授权的公开素材地址。演示用插画永远不替代缺失的真实素材。
+  function url(value) {
+    if(typeof value !== 'string' || !value.trim()) return '';
+    try {
+      const u = new URL(value, location.href);
+      return u.protocol==='https:' || (online && u.origin===location.origin) ? esc(u.href) : '';
+    } catch { return ''; }
+  }
+  function media(person, post, player=false) {
+    if (post && player && url(post.video)) return '<video controls playsinline preload="metadata" src="'+url(post.video)+'"></video>';
+    const src = post ? post.image || post.poster : person.avatar;
+    if (url(src)) return '<img referrerpolicy="no-referrer" src="'+url(src)+'" alt="'+esc(person.name)+'">';
+    const tile = person.tile;
+    if (data.demo && Number.isInteger(tile) && tile>=0 && tile<12) {
+      const atlas = post?.atlas === 1 ? 'event-one' : post?.atlas === 2 ? 'event-two' : 'portraits';
+      return '<span class="tile '+atlas+'" role="img" aria-label="'+esc(person.name)+'的虚构插画" style="background-position:'+((tile%4)*100/3)+'% '+(Math.floor(tile/4)*50)+'%"></span>';
+    }
+    return post ? '' : '<span class="initial">'+esc(person.name.slice(0,1))+'</span>';
+  }
+  const avatar = p => '<span class="avatar">'+media(p)+'</span>';
+  function trend(row) {
+    const delta = row.previousRank - row.rank;
+    if (row.isReturning) return '<span class="new">回归</span>';
+    if (row.isNew) return '<span class="new">新入榜</span>';
+    if (!row.previousRank || !delta) return '<span class="flat" aria-label="无变化">—</span>';
+    return '<span class="'+(delta>0?'rise':'fall')+'" aria-label="较上期'+(delta>0?'上升':'下降')+Math.abs(delta)+'名">'+(delta>0?'↑':'↓')+Math.abs(delta)+'</span>';
+  }
+  function prints(p, badge) {
+    const count = p.posts.length;
+    const frames = p.posts.slice(0,3).map((post,i)=>{
+      const thumb = media(p,post);
+      const symbol = url(post.video) ? '<span class="play" aria-hidden="true"></span>' : '';
+      return '<button class="print" data-print="'+i+'" aria-label="查看'+esc(p.name)+'的第 '+(i+1)+' 条影像，'+esc(post.event)+'">'+
+        (thumb || icon('image'))+symbol+'</button>';
+    }).join('');
+    return '<div class="proof">'+(frames?'<div class="prints">'+frames+'</div>':'')+
+      '<button class="count" aria-label="查看'+esc(p.name)+'的 '+count+' 条第三方影像">'+
+      (count?count+' 条'+badge:'暂无')+'</button></div>';
+  }
+  function rowMarkup(p) {
+    const heat = Number.isFinite(p.heat) ? p.heat.toLocaleString('en-US') : '待更新';
+    const badge = p.newEvidenceCount ? '<span class="fresh" title="本期新增 '+p.newEvidenceCount+' 条独立影像">+'+p.newEvidenceCount+'</span>' : '';
+    const rank = String(p.rank).padStart(2,'0');
+    return '<li class="columns person" value="'+p.rank+'" data-person-id="'+esc(p.id)+'">'+
+      '<div class="place"><span class="number">'+rank+'</span>'+trend(p)+'</div>'+
+      '<div class="identity">'+avatar(p)+'<div class="names"><div class="name">'+esc(p.name)+'</div><span class="platform">'+esc(p.platform)+badge+'</span></div></div>'+
+      '<div class="tags">'+p.tags.map(t=>'<span data-tag>'+esc(t)+'</span>').join('')+'</div>'+
+      '<div class="heat">'+icon('flame')+'<span data-heat>'+heat+'</span>'+(p.heatAsOf?'<small>沿用 '+esc(date(p.heatAsOf))+'</small>':'')+'</div>'+
+      prints(p,badge)+
+      '<button class="verdict '+gradeClass(p.verdict)+'" aria-haspopup="dialog" aria-label="'+esc(p.name)+'，评论区观感'+p.verdict+'，查看详情" data-verdict><span class="stamp">'+p.verdict+'</span>'+icon('right')+'</button></li>';
+  }
+  function filter() {
+    const key = search.value.trim().toLowerCase();
+    const rows = current.filter(p => [p.name,p.platform,...p.tags].some(t=>String(t).toLowerCase().includes(key)));
+    board.innerHTML = rows.map(rowMarkup).join('');
+    $('#clear').hidden = !search.value;
+    $('#empty').hidden = !!rows.length;
+    $('#empty').textContent = '本期没有找到匹配的创作者，试试其他网名或标签。';
+    $('#status').textContent = '当前显示 '+rows.length+' 人';
+  }
+  function renderMonth() {
+    const all = months(data), m = month.value, last = all[all.indexOf(m)+1];
+    current = list(data,m);
+    prev = last ? list(data,last) : [];
+    const snap = data.snapshots.find(s=>s.month===m);
+    $('#issue').textContent = period(m);
+    $('#asof').textContent = (all[0]===m ? '更新于 ' : '往期榜单 · ')+date(snap.asOf)+'  ·  '+current.length+' 人上榜';
+    filter();
+  }
+  function apply(newData) {
+    validate(newData);
+    const follow = !data || month.value===months(data)[0], saved = month.value;
+    const all = months(newData);
+    const focus = document.activeElement?.closest('[data-person-id]')?.dataset.personId;
+    data = newData;
+    $('#footnote').textContent = data.demo ? '人物、影像和留言均为虚构示例。' : '点击观感可查看第三方影像与评论依据。';
+    month.innerHTML = all.map(m => '<option value="'+m+'">'+period(m)+'</option>').join('');
+    month.value = !follow && all.includes(saved) ? saved : all[0];
+    renderMonth();
+    if (focus) Array.from(board.children).find(el=>el.dataset.personId===focus)?.querySelector('[data-verdict]')?.focus({preventScroll:true});
+  }
+  function syncBody() { document.documentElement.classList.toggle('locked', !!$('dialog[open]')); }
+  function show(dialog) { if (!dialog.open) dialog.showModal(); syncBody(); }
+  function explain(p) {
+    if(p.reason) return p.reason+' · '+({
+      '意见分歧':'有评论认为与日常作品贴合，也有评论认为修饰带来了明显落差。',
+      '评论不足':'直接比较同期现场和热门作品的留言太少，暂时无法归纳。',
+      '反差原因不明':'有人提到差异，但没有明确归因于本人化妆、滤镜或后期。',
+      '缺少独立来源':'本期暂无可公开展示的独立原帖。'
+    }[p.reason] || '暂时无法归纳。');
+    return ({
+      '顶真':'多个独立评论区都反复提到，现场和同期热门影像几乎一模一样。',
+      '真':'相关评论多认为现场与她近期的热门影像基本贴合。',
+      '假':'主要意见认为，她的化妆、滤镜或后期让热门影像与现场有明显落差。',
+      '忒假':'多个独立评论区都认为，修饰令热门影像与现场差别极大。'
+    })[p.verdict];
+  }
+  function openPerson(p, index=0) {
+    activeId = p.id;
+    postIndex = index;
+    $('#identity').innerHTML=avatar(p)+'<h2 id="detail-name">'+esc(p.name)+'</h2><span class="stamp '+gradeClass(p.verdict)+'">'+p.verdict+'</span>';
+    $('#explanation').textContent = explain(p);
+    showPost();
+    show(detail);
+    detail.scrollTop=0;
+  }
+  function showPost(dir=0) {
+    const p=current.find(r=>r.id===activeId), target=$('#post'), n=p.posts.length;
+    if(!n) {
+      target.innerHTML='<div class="empty-state">'+icon('image')+'<b>暂无独立影像</b><p>待有符合条件的第三方原帖和评论后更新。</p></div>';
+      return;
+    }
+    postIndex=(postIndex+dir+n)%n;
+    const post=p.posts[postIndex], visual=media(p,post,true);
+    const link=url(post.url), playing=url(post.video);
+    const dif = prev.find(r=>r.id===p.id);
+    const fresh=dif && !dif.posts.some(o=>o.originId===post.originId);
+    const panel= playing ? visual : visual ? '<button class="post-art" data-media aria-label="放大影像">'+visual+'<span>'+icon('expand')+'</span></button>' : '<div class="no-art">未提供可展示的影像</div>';
+    const goBack = document.activeElement?.hasAttribute('data-prev');
+    target.innerHTML='<div class="post-toolbar"><strong>第三方影像</strong><span class="post-index" aria-live="polite">'+(postIndex+1)+' / '+n+'</span>'+
+      (n>1?'<button class="icon-button" data-prev aria-label="上一条影像">'+icon('left')+'</button><button class="icon-button" data-next aria-label="下一条影像">'+icon('right')+'</button>':'')+'</div>'+
+      '<div class="post-layout"><div class="visual"><div class="frame">'+panel+'</div>'+
+      '<div class="event">'+esc(post.event)+(fresh?'<span class="fresh">本期新增</span>':'')+'</div>'+
+      '<div class="metadata">'+esc(post.platform)+' · '+esc(post.source)+' · '+esc(date(post.date))+'</div>'+
+      (link?'<a class="link" target="_blank" rel="noopener noreferrer" href="'+link+'">查看原帖 '+icon('external')+'</a>':'')+
+      '</div><div class="replies" data-comments><h3>'+icon('chat')+'原帖评论归纳</h3><p>'+esc(post.summary)+'</p>'+
+      (post.comments.length?'<h4>'+(data.demo?'留言示例':'留言摘录')+'</h4><div class="comments">'+post.comments.map(c=>'<blockquote>'+esc(c)+'</blockquote>').join('')+'</div>':'')+
+      (post.other?'<h4>补充意见</h4><p class="other">'+esc(post.other)+'</p>':'')+'</div></div>'+
+      '<div class="disclosure">'+(data.demo?'虚构插画与留言示例':'归纳自独立第三方评论')+' · '+esc(date(post.added))+' 收录'+
+      (post.reviewed?' · '+esc(date(post.reviewed))+' 复核评论':'')+' · 档位不代表修图事实</div>';
+    if(dir) target.querySelector(goBack?'[data-prev]':'[data-next]')?.focus({preventScroll:true});
+  }
+  function showSheet(title,html) {
+    $('#sheet-title').textContent=title;
+    $('#sheet-en').textContent=title==='更新记录'?'UPDATES':'GUIDE';
+    $('#sheet-body').innerHTML=html;
+    show(sheet);
+    sheet.scrollTop=0;
+  }
+  function showChanges() {
+    const missing=prev.filter(p=>!current.some(r=>r.id===p.id));
+    const fresh=current.filter(p=>p.isNew);
+    const returning=current.filter(p=>p.isReturning);
+    const moves=current.filter(p=>p.newEvidenceCount);
+    const changed=current.filter(p=>prev.some(r=>r.id===p.id && r.verdict!==p.verdict));
+    const group=(title,arr,text)=>'<section><h3>'+title+' · '+arr.length+' 人</h3><ul>'+arr.map(p=>{
+      const label='<span>'+esc(p.name)+'</span><span>'+text(p)+'</span>';
+      if(arr===missing) return '<li>'+label+'</li>';
+      return '<li class="change"><button data-change="'+esc(p.id)+'" aria-haspopup="dialog">'+label+icon('right')+'</button></li>';
+    }).join('')+'</ul></section>';
+    showSheet('更新记录','<p>'+period(month.value)+(prev.length?' 与上期对比':' 是首期榜单，暂无上一期可对比。')+'</p>'+
+      (prev.length?group('首次入榜',fresh,p=>'第 '+p.rank+' 名')+
+      group('重回榜单',returning,p=>'第 '+p.rank+' 名')+
+      group('退出本期榜单',missing,p=>'上期第 '+p.rank+' 名')+
+      group('留榜者新增影像',moves,p=>'新增 '+p.newEvidenceCount+' 条')+
+      group('评论区观感变化',changed,p=>prev.find(r=>r.id===p.id).verdict+' → '+p.verdict):''));
+  }
+  function showMethod() {
+    const capacity=data.snapshots.find(s=>s.month===month.value).capacity;
+    showSheet('榜单说明','<section><h3>只按人气排序</h3><p>人气值反映近期相对热度。'+(capacity?'本期取人气前 '+capacity+' 名。':'')+'同分沿用上期次序。曾上榜、上期缺席的人会标为“回归”。箭头表示相比上期的名次变化，影像旁的加号表示本期新增原帖数。</p></section>'+
+    '<section><h3>怎样归纳评论</h3><p>只看独立第三方原帖下比较同期现场与网上作品的评论。人气、主打标签和整容讨论都不参与归纳。普通化妆或轻微调色不会降低档位。</p>'+
+    '<ul class="grade-key">'+['多个独立来源一致认为几乎没有反差','主流意见认为基本贴合','意见分歧、资料不足或差异原因不明','评论将明显落差归因于化妆、滤镜或后期','多个独立来源都将极大落差归因于上述修饰'].map((t,i)=>'<li><b class="stamp g'+i+'">'+gradeNames[i]+'</b>'+t+'</li>').join('')+'</ul></section>'+
+    '<section><h3>关于数据</h3><p>'+(data.demo?'本页为原型，人物、插画、人气和评论均为虚构，切换月份可以回看当时的结果。':'数据来自已审核的原帖和评论摘要。')+' 五档描述评论区观感，不能据此认定某人修图或有意欺骗。</p></section>');
+  }
+  board.addEventListener('click',e=>{
+    const row=e.target.closest('[data-person-id]');
+    if(row) openPerson(current.find(p=>p.id===row.dataset.personId), Number(e.target.closest('[data-print]')?.dataset.print || 0));
+  });
+  $('#post').addEventListener('click',e=>{
+    if (e.target.closest('[data-next]')) showPost(1);
+    if (e.target.closest('[data-prev]')) showPost(-1);
+    const pic=e.target.closest('[data-media]');
+    if(pic) {
+      const el=pic.firstElementChild.cloneNode(true);
+      zoom.replaceChildren(el);
+      zoom.insertAdjacentHTML('beforeend','<button aria-label="退出放大">'+icon('x')+'</button>');
+      show(zoom);
+    }
+  });
+  detail.addEventListener('keydown',e=>{
+    if(e.target.closest('video') || !detail.querySelector('[data-next]')) return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight') { e.preventDefault(); showPost(e.key==='ArrowLeft'?-1:1); }
+  });
+  for(const dlg of [detail,zoom,sheet]){
+    dlg.addEventListener('click',e=>{
+      const r=dlg.getBoundingClientRect();
+      if(dlg===zoom || e.target.closest('[data-close]') ||
+        (e.target===dlg && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom))) dlg.close();
+    });
+    dlg.addEventListener('close',()=>{
+      syncBody();
+      if(dlg===detail){ activeId=null; $('#post').replaceChildren(); }
+      if(dlg===zoom) zoom.replaceChildren();
+    });
+  }
+  $('#about').onclick=showMethod;
+  $('#updates').onclick=showChanges;
+  $('#sheet-body').addEventListener('click',e=>{
+    const item=e.target.closest('[data-change]');
+    if(item) openPerson(current.find(p=>p.id===item.dataset.change));
+  });
+  $('#clear').onclick=()=>{search.value='';filter();search.focus()};
+  search.oninput=filter;
+  month.onchange=renderMonth;
+  apply(JSON.parse($('#embedded').textContent));
+})();
+</script>
+</body>
+</html>

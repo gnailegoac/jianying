@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf5e9">
+  <title>见影 · 候选与新线索</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root{--paper:#faf5e9;--ink:#231f1b;--red:#c93020;--muted:#685e53;--line:#c9bda9;
+      --green:#11634e;--amber:#824d09;--wash:#f1ebdc;--paper2:#fffaf1;
+      font:15px/1.58 system-ui,"PingFang SC","Microsoft YaHei UI",sans-serif;color:var(--ink);background:var(--paper)}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{width:min(1120px,92%);margin:auto;padding-bottom:30px;overflow-wrap:anywhere}
+    h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+    button,input,select,a,summary{font:inherit;color:inherit}
+    button,a,summary{display:inline-flex;align-items:center;min-height:40px;font-weight:650;text-decoration:none}
+    button,input,select{border-radius:0;background:transparent}
+    button,a,summary,select{cursor:pointer}
+    button{border:0;padding:0}
+    button:hover,a:hover,summary:hover,nav span,h1 span,.new,.post-link{color:var(--red)}
+    a:hover{text-decoration:underline}
+    :focus-visible{outline:3px solid var(--green);outline-offset:3px}
+    header,nav,.mast,.brand,.intro,.bar,.line,.person-head,.person-stats,.filters,.meta,.chips,.person-foot{display:flex;align-items:center;gap:12px}
+    header,.mast,.intro,.bar,.line,.person-head,.person-foot{justify-content:space-between}
+    header{height:70px;border-bottom:2px solid}
+    .brand{gap:5px;transform:skewX(-8deg);font-size:28px;font-weight:900;-webkit-text-stroke:1px}
+    nav{font-size:14px;gap:24px}
+    nav span{padding-left:4px}
+    .mast{padding:26px 0 10px}
+    h1{font-size:clamp(34px,5.5vw,60px);line-height:1.22;transform:skewX(-8deg);font-weight:900;-webkit-text-stroke:.025em}
+    .stamp{display:inline-block;transform:rotate(-3deg);letter-spacing:.07em;font-size:16px;line-height:1.6;
+      font-weight:850;padding:5px 13px;white-space:nowrap;border:2px solid;border-radius:3px;outline:1px solid;outline-offset:-5px;color:var(--red)}
+    .intro,footer,#message{font-size:14px;color:var(--muted)}
+    .intro{margin-bottom:18px;flex-wrap:wrap;gap:3px 12px}
+    #date{font-size:13px}
+    #metrics{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;padding:14px 0;border-block:3px double}
+    #metrics div+div{border-left:1px solid var(--line)}
+    #metrics dt{font-size:13px;font-weight:650}
+    #metrics dd{font:italic bold 32px/1.1 Georgia,serif}
+    #metrics div:nth-child(2) dd{color:var(--red)}
+    #metrics div:nth-child(5) dd{color:var(--green)}
+    #metrics div:last-child dd{color:var(--amber)}
+    .columns{display:grid;grid-template-columns:300px minmax(0,1fr);gap:30px;margin-top:21px}
+    .bar{background:var(--ink);color:var(--paper);padding:0 14px;min-height:42px;font-size:13px}
+    h2{font-size:16px}
+    h2::before{content:"✦";margin-right:8px;color:#ff6d54}
+    .bar button{color:#fff2dc}
+    .bar button[aria-pressed="true"]{color:#ff937d}
+    .bar button:hover{text-decoration:underline}
+    #candidates button{display:block;width:100%;text-align:left;padding:13px 12px;border-bottom:1px solid var(--line);font-weight:400}
+    #candidates button:hover{background:var(--wash);color:var(--ink)}
+    #candidates button[aria-pressed="true"]{box-shadow:inset 4px 0 var(--red);background:#fae6d8}
+    .person-head,.person-stats,.person-foot{flex-wrap:wrap;gap:3px 12px}
+    .person-head strong{font-size:17px;font-weight:800}
+    .person-head small,.person-stats,.person-foot,.note,.meta,.chips,.by,.facts{font-size:13px;color:var(--muted)}
+    .person-head small{font-weight:550;color:var(--ink)}
+    .person-stats{margin:4px 0}
+    .person-foot b{font-weight:600}
+    .note{margin-top:12px}
+    .filters{font-size:14px;gap:10px;padding:14px 0;border-bottom:1px solid var(--ink)}
+    input,select{padding:7px 10px;font-size:14px;border:1px solid #968876;min-height:40px;min-width:0}
+    input{flex:1}
+    input::placeholder{color:var(--muted)}
+    .filters button{padding:0 3px}
+    article{padding:13px 2px 16px;border-bottom:1px solid var(--line)}
+    .by,.chips,.meta{display:flex;flex-wrap:wrap;gap:4px 13px;align-items:baseline}
+    .by b{font-weight:800;color:var(--ink);font-size:16px}
+    .new{font-size:12px;font-weight:750;border:1px solid currentColor;padding:0 5px}
+    .post-link{white-space:nowrap;color:var(--red);font-size:14px}
+    h3{font-size:17px;line-height:1.55;font-weight:700}
+    .meta{margin-top:5px;gap:3px 15px}
+    .chips{margin-top:10px;gap:5px 10px}
+    .chips strong,.chips .unknown,.pending{font-weight:650;padding:2px 6px}
+    .chips strong{color:var(--green);background:#e5edda}
+    .chips .unknown{color:var(--amber);background:#fae6bd}
+    .pending{color:var(--muted);background:var(--wash)}
+    summary{list-style:none;gap:7px;font-size:14px}
+    summary::-webkit-details-marker{display:none}
+    summary::before{content:"+";font:bold 19px Georgia,serif;color:var(--red)}
+    details[open]>summary::before{content:"−"}
+    .facts{background:var(--wash);padding:11px 14px;line-height:1.8}
+    .facts p+p{margin-top:4px}
+    .facts p:first-child{font-weight:650;color:var(--ink)}
+    .facts blockquote{margin:7px 0 3px;padding-left:10px;border-left:2px solid var(--green);color:var(--ink)}
+    article:has(details:not([open])){padding-bottom:6px}
+    #empty,#no-people{padding:32px 6px;text-align:center;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line)}
+    [role="alert"],#warning{margin:14px 0;border-left:3px solid var(--red);padding:8px 12px;font-size:14px;color:#982214;background:#f7e6d8}
+    #failure button{margin-left:12px;text-decoration:underline}
+    footer{margin-top:24px;padding-top:14px;border-top:3px double var(--ink)}
+    @media(max-width:900px){
+      .columns{grid-template-columns:250px minmax(0,1fr);gap:20px}
+      .person-head small,.person-stats,.person-foot{font-size:12px}
+    }
+    @media(max-width:740px){
+      .columns{display:block;margin-top:16px}
+      #candidates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+      #candidates button{padding:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:3px 5px}
+      #candidates button:nth-child(even){border-left:1px solid var(--line)}
+      .person-head{display:contents}
+      .person-head strong{font-size:15px;grid-row:1;grid-column:1}
+      .person-head small{grid-row:2;grid-column:1/-1;color:var(--muted)}
+      .person-foot{grid-row:1;grid-column:2}
+      .person-foot b{border:0;padding:0}
+      .person-stats{grid-column:1/-1;gap:1px 6px;margin:0}
+      .person-foot b span,.person-foot:has(b)>span,.person-foot>span span,#candidates button[aria-pressed="false"] .person-stats{display:none}
+      .note{margin:8px 0 17px}
+      .bar{padding:0 10px}
+      .bar h2,h3{font-size:16px}
+      .intro,footer{font-size:13px}
+    }
+    @media(max-width:630px){
+      header{height:58px}
+      .brand{font-size:23px;gap:3px}
+      .brand svg{width:38px}
+      nav{font-size:13px;gap:12px}
+      .mast{padding:20px 0 10px}
+      .stamp{font-size:13px;padding:3px 8px}
+      .intro{margin-bottom:13px}
+      #metrics{grid-template-columns:repeat(3,1fr);gap:12px 0;padding:12px 0}
+      #metrics div:nth-child(4){border:0}
+      #metrics dd{font-size:25px}
+      #metrics dt{font-size:12px}
+      .filters{gap:7px;padding:11px 0}
+      input,select{padding:6px;font-size:13px}
+      .by,.line{gap:4px 9px}
+      .meta,.chips{gap:4px 9px}
+      .facts{padding:9px}
+    }
+    @media(max-width:355px){
+      nav{gap:8px;font-size:12px}
+      .brand{font-size:21px}
+      .brand svg{width:32px}
+      h1{font-size:31px}
+      #candidates button{padding:8px}
+      .person-stats{gap:0 4px}
+      .filters{gap:5px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 62 44" width="49" height="39" aria-hidden="true">
+        <path d="M1 26Q26 -11 59 15Q35 55 1 26Z" fill="currentColor"/>
+        <path d="M8 25Q27 2 52 16Q34 42 8 25Z" fill="var(--paper)"/>
+        <circle cx="30" cy="21" r="13" fill="var(--red)"/>
+        <circle cx="30" cy="21" r="7.5" fill="currentColor"/>
+        <path d="M35 10Q35.4 16 42 16Q35.4 16.6 35 23Q34.5 16.6 28 16Q34.5 16 35 10" fill="var(--paper)"/>
+        <path d="M49 0Q49.4 7.4 57 8Q49.6 8.4 49 16Q48.5 8.4 41 8Q48.5 7.4 49 0" fill="var(--red)"/>
+      </svg>见影
+    </div>
+    <nav aria-label="页面导航"><a href="discover.html">影像线索</a><a href="index.html">查看人气榜<span aria-hidden="true">→</span></a></nav>
+  </header>
+  <main>
+    <div class="mast"><h1>候选与<span>新线索</span></h1><span class="stamp">抖音监测</span></div>
+    <div class="intro">
+      <p>点选候选人查看相关视频。新发现按首次收录时间标记，原帖可能发布于更早日期。</p>
+      <time id="date"></time>
+    </div>
+    <p id="message" role="status">正在读取监测记录…</p>
+    <div role="alert" id="failure" hidden>监测记录暂时不可用，请稍后再试。<button id="retry">重新加载</button></div>
+    <div id="warning" hidden></div>
+    <div id="report" hidden>
+      <dl id="metrics" aria-label="全部监测记录"></dl>
+      <div class="columns">
+        <section aria-labelledby="people-heading">
+          <div class="bar"><h2 id="people-heading">监测候选</h2><button id="all" aria-pressed="true">全部人物</button></div>
+          <div id="candidates"></div>
+          <p id="no-people" hidden>暂无监测候选。</p>
+          <p class="note">七日人气按同期净增获赞量排名折算。缺少七日前的记录时沿用上次结果，首次计算前显示待更新。</p>
+        </section>
+        <section aria-labelledby="video-heading">
+          <div class="bar"><h2 id="video-heading">视频线索</h2><span id="count" aria-live="polite"></span></div>
+          <div class="filters">
+            <input type="search" id="keyword" placeholder="搜索人物或标题" aria-label="搜索人物、标题或发布者">
+            <select id="scope" aria-label="筛选线索">
+              <option value="">全部状态</option>
+              <option value="new">本轮新发现</option>
+              <option value="pending">待采样</option>
+              <option value="sampled">已采样</option>
+              <option value="useful">有可用比较</option>
+              <option value="unclear">反差原因不明</option>
+              <option value="issues">有影像质疑</option>
+            </select>
+            <button id="reset">重置</button>
+          </div>
+          <div id="records"></div>
+          <p id="empty" hidden></p>
+        </section>
+      </div>
+    </div>
+    <footer>可用比较包含认为外形贴合的留言，以及明确将显著反差归因于本人化妆、滤镜或后期的留言。反差原因不明的留言单独统计。楼中楼已计入总数。评论摘要仅反映采样意见。</footer>
+    <noscript>请启用 JavaScript 后查看监测记录。</noscript>
+  </main>
+  <script>
+    'use strict'
+    const $=selector=>document.querySelector(selector)
+    const valid=value=>Number.isSafeInteger(value)&&value>=0
+    const number=value=>valid(value)?value.toLocaleString('zh-CN'):'待更新'
+    const dateFormat=new Intl.DateTimeFormat('zh-CN',{
+      timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',
+      hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+    })
+    function localTime(value){
+      if(!value||!Number.isFinite(Date.parse(value))) return ''
+      return dateFormat.format(new Date(value)).replaceAll('/','-')
+    }
+    function node(tag,text,cls){
+      const el=document.createElement(tag)
+      if(text!=null) el.textContent=text
+      if(cls) el.className=cls
+      return el
+    }
+    const sampled=row=>Boolean(row.sampledAt)
+    const scopes={
+      new:r=>r.isNew===true,
+      pending:r=>!sampled(r),
+      sampled,
+      useful:r=>sampled(r)&&r.commentReview?.comparisons>0,
+      unclear:r=>sampled(r)&&r.commentReview?.unattributed>0,
+      issues:r=>sampled(r)&&r.commentReview?.issues>0
+    }
+    function metrics(people,records){
+      const read=records.filter(sampled)
+      const reviewed=read.filter(r=>r.commentReview)
+      const sum=field=>read.length&&!reviewed.length?null:reviewed.reduce((n,r)=>n+r.commentReview[field],0)
+      const items=[
+        ['监测候选',people.length],['本轮新视频',records.filter(scopes.new).length],
+        ['已采样视频',read.length],['已读留言',read.reduce((n,r)=>n+r.commentsRead,0)],
+        ['可用比较',sum('comparisons')],['反差原因不明',sum('unattributed')]
+      ]
+      for(const [label,n] of items){
+        const pair=node('div')
+        pair.append(node('dt',label),node('dd',number(n)))
+        $('#metrics').append(pair)
+      }
+    }
+    function candidate(p,rows){
+      const button=node('button')
+      button.dataset.person=p.person
+      button.setAttribute('aria-pressed','false')
+      const head=node('span',null,'person-head')
+      head.append(node('strong',p.person),node('small','七日人气 '+number(p.heat)))
+      const stats=node('span',null,'person-stats')
+      if(p.topic) stats.append(node('span',p.topic))
+      if(valid(p.followers)) stats.append(node('span','粉丝 '+number(p.followers)))
+      if(valid(p.likes)) stats.append(node('span','获赞 '+number(p.likes)))
+      if(valid(p.heat)&&p.heatAsOf) stats.append(node('span','人气截至 '+p.heatAsOf))
+      const foot=node('span',null,'person-foot')
+      const count=rows.filter(scopes.new).length
+      const totals=node('span')
+      totals.append(node('span','视频 '),rows.length+' 条')
+      foot.append(totals)
+      if(count){
+        const recent=node('b',null,'new')
+        recent.append('新增 '+count,node('span',' 条'))
+        foot.append(recent)
+      }
+      button.append(head,stats,foot)
+      return button
+    }
+    function summary(r){
+      const box=node('details'),facts=node('div',null,'facts')
+      const c=r.commentReview,parts=r.collection
+      function line(items){
+        const text=items.filter(([,n])=>valid(n)).map(([k,n])=>k+' '+number(n)+' 条').join(' · ')
+        if(text) facts.append(node('p',text))
+      }
+      line([['可用比较',c.comparisons],['明确贴合',c.fits],['将显著反差归因于本人修饰',c.attributed]])
+      line([['反差原因不明',c.unattributed],['影像质疑',c.issues]])
+      line([['一级评论',parts?.roots],['楼中楼',parts?.replies],['有父评可参考',c.contextualReplies]])
+      if(parts?.replies>0){
+        line([['回复中可用比较',c.replyComparisons],['回复中反差原因不明',c.replyUnattributed],['回复中影像质疑',c.replyIssues]])
+      }
+      for(const item of c.flags||[]) if(item.label) line([[item.label,item.count]])
+      if(localTime(r.sampledAt)) facts.append(node('p','采样于 '+localTime(r.sampledAt)+' 北京时间'))
+
+      box.append(node('summary','评论摘要'),facts)
+      return box
+    }
+    function record(r){
+      const article=node('article')
+      const top=node('div',null,'line'),by=node('div',null,'by')
+      by.append(node('b',r.person))
+      if(scopes.new(r)) by.append(node('span','新发现','new'))
+      const discovered=localTime(r.firstSeen)
+      if(discovered) by.append(node('span',discovered.slice(0,10)+' 收录'))
+      top.append(by)
+      if(typeof r.url==='string'&&/^https:\/\/www\.douyin\.com\/video\/\d{19}$/.test(r.url)){
+        const link=node('a','查看原帖 ↗','post-link')
+        link.href=r.url
+        link.target='_blank'
+        link.rel='noopener noreferrer'
+        top.append(link)
+      }
+      const meta=node('div',null,'meta')
+      if(r.author) meta.append(node('span','发布者 '+r.author))
+      if(r.publishedAt) meta.append(node('span',r.publishedAt+' 发布'))
+      const chips=node('div',null,'chips')
+      article.append(top,node('h3',r.title),meta,chips)
+      if(!sampled(r)){
+        chips.append(node('span','待采样','pending'))
+        return article
+      }
+      const c=r.commentReview
+      chips.append(node('span','读到 '+number(r.commentsRead)+' 条留言'))
+      if(!c){
+        chips.append(node('span','待归纳','pending'))
+        return article
+      }
+      if(c.comparisons>0) chips.append(node('strong','可用比较 '+number(c.comparisons)+' 条'))
+      if(c.unattributed>0) chips.append(node('span','反差原因不明 '+number(c.unattributed)+' 条','unknown'))
+      if(c.issues>0) chips.append(node('span','影像质疑 '+number(c.issues)+' 条'))
+      if(c.comparisons===0&&c.unattributed===0) chips.append(node('span','暂无明确比较'))
+      article.append(summary(r))
+      return article
+    }
+    function show({people,records,checkedAt,errors}){
+      if(!Array.isArray(people)||!Array.isArray(records)) throw Error()
+      if(localTime(checkedAt)) $('#date').textContent='更新于 '+localTime(checkedAt)+' 北京时间'
+      if(errors?.length){
+        for(const err of errors) $('#warning').append(node('p',[err.person,err.message].filter(Boolean).join(' · ')))
+        $('#warning').hidden=false
+      }
+      metrics(people,records)
+      $('#no-people').hidden=!!people.length
+      const list=$('#candidates'),all=$('#all'),text=$('#keyword'),scope=$('#scope')
+      for(const p of people) list.append(candidate(p,records.filter(r=>r.person===p.person)))
+      let selected=''
+      function filter(){
+        const needle=text.value.trim().toLowerCase()
+        const pass=scopes[scope.value]
+        const rows=records.filter(r=>
+          (!selected||r.person===selected)&&(!pass||pass(r))&&
+          [r.person,r.title,r.author].join(' ').toLowerCase().includes(needle))
+        $('#records').replaceChildren(...rows.map(record))
+        $('#count').textContent='显示 '+rows.length+' / '+records.length+' 条'
+        $('#video-heading').textContent=selected||'视频线索'
+        $('#empty').hidden=rows.length!==0
+        $('#empty').textContent=needle||pass?'没有符合筛选条件的视频。':selected?'这位候选人暂无收录视频。':'暂无收录视频。'
+      }
+      function choose(name){
+        selected=name
+        all.setAttribute('aria-pressed',String(!name))
+        for(const b of list.children) b.setAttribute('aria-pressed',String(b.dataset.person===name))
+        filter()
+      }
+      list.onclick=e=>{
+        const b=e.target.closest('button')
+        if(b) choose(selected===b.dataset.person?'':b.dataset.person)
+      }
+      all.onclick=()=>choose('')
+      text.oninput=scope.onchange=filter
+      $('#reset').onclick=()=>{text.value=scope.value='';choose('')}
+      filter()
+      $('#report').hidden=false
+    }
+    async function read(){
+      try{
+        const response=await fetch('watch.json')
+        if(!response.ok) throw Error()
+        show(await response.json())
+      }catch{
+        $('#failure').hidden=false
+      }finally{
+        $('#message').hidden=true
+      }
+    }
+    $('#retry').onclick=()=>location.reload()
+    read()
+  </script>
+</body>
+</html>

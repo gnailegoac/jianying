@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf5e9">
+  <title>见影 · 影像线索</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root{--paper:#faf5e9;--ink:#231f1b;--red:#c93020;--muted:#685e53;--line:#c9bda9;--green:#11634e;
+      font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei UI",sans-serif;background:var(--paper);color:var(--ink)}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{width:min(1080px,92%);margin:auto;padding-bottom:34px;overflow-wrap:anywhere}
+    h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+    a,button,select,summary{font:inherit;font-weight:650;cursor:pointer;color:inherit}
+    a,button{display:inline-flex;align-items:center;text-decoration:none;min-height:42px}
+    button{padding:0;border:0;background:none}
+    a:hover,button:hover,summary:hover,nav span,h1 span,.lead,.links a:first-child{color:var(--red)}
+    a:hover{text-decoration:underline}
+    :focus-visible{outline:3px solid var(--green);outline-offset:3px}
+    header,nav,.brand,.mast,.filters,.bar,.by,.links,.listing{display:flex;align-items:center;gap:12px}
+    header,.mast,.bar,.listing{justify-content:space-between}
+    header{height:70px;border-bottom:2px solid}
+    .brand{gap:5px;transform:skewX(-8deg);font-size:28px;font-weight:900;-webkit-text-stroke:1px}
+    nav{font-size:14px;gap:24px}
+    nav span{padding-left:4px}
+    .mast{padding:26px 0 10px}
+    h1{font-size:clamp(36px,5.5vw,60px);line-height:1.22;transform:skewX(-8deg);font-weight:900;-webkit-text-stroke:.025em}
+    .stamp{display:inline-block;transform:rotate(-3deg);letter-spacing:.07em;font-size:14px;line-height:1.6;
+      font-weight:850;padding:4px 10px;text-align:center;white-space:nowrap;border:2px solid;border-radius:3px;outline:1px solid;outline-offset:-5px}
+    .lead{padding:5px 13px;font-size:16px}
+    .intro,.meta,footer,.date,.by,.facts,.listing,#message{color:var(--muted);font-size:14px}
+    .intro{margin-bottom:18px}
+    #batches{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 13px}
+    #batches button{font-size:14px;margin:0;padding:6px 12px;border:1px solid var(--ink);min-height:36px}
+    #batches button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+    #batches span{font-size:13px;color:var(--muted);margin:6px 0}
+    #metrics{display:grid;grid-template-columns:repeat(6,1fr);border-block:3px double var(--ink);padding:14px 0}
+    #metrics div{text-align:center;border-left:1px solid var(--line)}
+    #metrics div:first-child{border:0}
+    #metrics dt{font-size:13px;font-weight:650}
+    #metrics dd{font:italic bold 32px/1.1 Georgia,serif}
+    #metrics div:first-child dd{color:var(--red)}
+    #metrics div:nth-child(4) dd{color:var(--green)}
+    #metrics div:nth-child(5) dd{color:#8a500c}
+    #version-summary{font-size:14px;margin:0 0 12px;color:var(--muted)}
+    #version-summary strong{color:var(--ink)}
+    #review-summary{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:12px}
+    #review-summary p{padding:9px 12px;border-left:3px solid var(--green);background:#e9efdf;color:var(--green)}
+    #review-summary small{display:block;margin-top:2px;font-size:13px;color:var(--ink)}
+    #review-summary .unattributed,.unattributed{background:#fae6bd;color:#754309;border-color:#985a0d}
+    .review-line{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:13px;font-weight:650;margin:7px 0}
+    .review-line .unattributed{padding:0 5px}
+    #sampling-summary{margin:10px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;font-size:13px;color:var(--muted)}
+    #sampling-summary strong{color:var(--ink)}
+    #sampling-summary span{white-space:nowrap}
+    #sampling-summary .reply-summary{display:flex;flex-wrap:wrap;flex-basis:100%;gap:4px 16px;border-top:1px dashed var(--line);padding-top:5px;margin-top:2px}
+    .reply-summary strong{color:var(--green)}
+    .bar{padding:16px 0;flex-wrap:wrap;gap:8px}
+    .filters{flex-wrap:wrap;gap:10px}
+    select{border:1px solid #968876;background:transparent;font-size:14px;padding:6px 10px;border-radius:0;min-height:40px;max-width:180px}
+    button{font-size:14px;margin-left:6px}
+    .date{font-size:13px}
+    .directory{background:var(--ink);color:var(--paper);padding:7px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    h2{font-size:16px}
+    h2::before{content:"✦";margin-right:8px;color:#ff6d54}
+    #count{font-size:13px}
+    article{display:grid;grid-template-columns:130px minmax(0,1fr) 165px;gap:0 18px;padding:19px 12px 8px;border-bottom:1px solid var(--line)}
+    .person{font-size:17px;font-weight:850}
+    .type{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px;color:var(--muted)}
+    .type b{font:italic bold 16px Georgia,serif;color:var(--red)}
+    h3{font-size:17px;line-height:1.52}
+    .by{font-size:13px;gap:5px 15px;flex-wrap:wrap;margin:5px 0}
+    .by .delta{font-weight:650;color:var(--ink)}
+    .reason{font-size:14px}
+    .quote{margin:8px 0 5px;padding-left:10px;border-left:2px solid var(--green);line-height:1.6;color:var(--ink)}
+    .quote small{display:block;font-weight:700;color:var(--green);font-size:12px}
+    .quote.issue{border-color:#8a500c}
+    .quote.issue small{color:#8a500c}
+    .actions{text-align:right;padding:2px 1px}
+    .links{justify-content:flex-end;font-size:14px;gap:14px;margin-top:4px}
+    .links a{white-space:nowrap}
+    .state0{color:var(--green)}
+    .state1,.state7{color:#8a500c}
+    .state2,.state3,.state4,.state5,.state6{color:var(--muted);outline:none;border:1px solid var(--line)}
+    article details{grid-column:2/-1}
+    summary{list-style:none;display:flex;align-items:center;gap:7px;min-height:38px;font-size:14px}
+    summary::-webkit-details-marker{display:none}
+    summary::before{content:"+";color:var(--red);font:bold 19px Georgia,serif}
+    details[open]>summary::before{content:"−"}
+    .facts{background:#f1ebdc;padding:10px 14px;margin-bottom:10px}
+    .facts dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 18px}
+    .facts dd{color:var(--ink)}
+    .facts ul{margin:9px 0 0 18px}
+    #empty{padding:35px 5px;text-align:center;border-bottom:1px solid var(--line)}
+    #message,[role="alert"]{margin:14px 0}
+    [role="alert"]{border-left:3px solid var(--red);padding:5px 12px;font-size:14px;color:#982214;background:#eac5ac30}
+    .listing{padding:3px 0;border-top:1px dashed var(--line);gap:10px;min-height:42px}
+    .listing span:last-child{white-space:nowrap}
+    .helper{margin:18px 0 10px}
+    .helper summary{font-size:16px}
+    footer{margin-top:20px;padding-top:13px;border-top:3px double var(--ink)}
+    footer p+p{margin-top:6px}
+    code{color:var(--ink);font-weight:700;white-space:nowrap}
+    @media(max-width:760px){
+      #review-summary{grid-template-columns:1fr;gap:6px;font-size:14px}
+      article{grid-template-columns:minmax(0,1fr) auto;gap:7px 8px;padding:14px 3px 6px}
+      .identity,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+      .type{margin:0}
+      .actions{grid-column:2;grid-row:1;padding:0}
+      .copy,article details{grid-column:1/-1}
+      .links{margin:0}
+      .stamp{font-size:13px;padding:3px 7px}
+      .by,.intro,footer,.meta,.facts,.listing{font-size:13px}
+      .by{gap:4px 10px}
+      .filters{gap:6px}
+      .bar{padding:12px 0}
+      .links a{min-height:38px}
+      .person,h3{font-size:16px}
+    }
+    @media(max-width:630px){
+      header{height:58px}
+      .brand{font-size:23px;gap:3px}
+      .brand svg{width:38px}
+      nav{font-size:13px;gap:12px}
+      .mast{padding:20px 0 12px}
+      #metrics{grid-template-columns:repeat(3,1fr);gap:13px 0;padding:12px 0}
+      #metrics div:nth-child(4){border:0}
+      #metrics dd{font-size:25px}
+      #metrics dt{font-size:12px}
+      .filters{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+      select{min-width:0;max-width:100%;padding:4px 6px;font-size:13px}
+      #reset{grid-column:3;grid-row:1/3;padding:0 4px}
+      button{margin:0;font-size:13px}
+      article{position:relative;grid-template-columns:1fr auto;gap:6px 5px}
+      .identity{gap:6px}
+      .actions .links{position:absolute;right:3px;bottom:6px}
+      article:has(details[open]){padding-bottom:46px}
+      .facts{padding:10px}
+      .facts dl{gap:5px 10px}
+      .directory{padding:7px 9px}
+      .type,.links{font-size:13px}
+    }
+    @media(max-width:355px){
+      nav{gap:8px;font-size:12px}
+      .brand{font-size:21px}
+      .brand svg{width:32px}
+      .type{gap:4px}
+      .identity{gap:4px}
+      .filters{gap:3px}
+      select{font-size:12px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 62 44" width="49" height="39" aria-hidden="true">
+        <path d="M1 26Q26 -11 59 15Q35 55 1 26Z" fill="currentColor"/>
+        <path d="M8 25Q27 2 52 16Q34 42 8 25Z" fill="var(--paper)"/>
+        <circle cx="30" cy="21" r="13" fill="var(--red)"/>
+        <circle cx="30" cy="21" r="7.5" fill="currentColor"/>
+        <path d="M35 10Q35.4 16 42 16Q35.4 16.6 35 23Q34.5 16.6 28 16Q34.5 16 35 10" fill="var(--paper)"/>
+        <path d="M49 0Q49.4 7.4 57 8Q49.6 8.4 49 16Q48.5 8.4 41 8Q48.5 7.4 49 0" fill="var(--red)"/>
+      </svg>见影
+    </div>
+
+    <nav aria-label="页面导航"><a href="watch.html">动态监测</a><a href="index.html">查看人气榜<span aria-hidden="true">→</span></a></nav>
+  </header>
+  <main>
+    <div class="mast"><h1>影像<span>线索</span></h1><span class="stamp lead">公开实采</span></div>
+    <p class="intro">先看评论如何对比现场与网上作品，再查认错人、搬运或修饰等疑点。来源仅作提示，样本不参与定档。</p>
+    <p id="message" role="status">正在读取公开采样记录…</p>
+    <div id="warning" role="alert" hidden></div>
+    <section id="body" hidden>
+      <div id="batches" role="group" aria-label="采样方式" hidden></div>
+      <p id="version-summary" hidden></p>
+      <dl id="metrics" aria-label="全体样本汇总"></dl>
+      <div id="review-summary" aria-live="polite" hidden></div>
+      <p id="sampling-summary" aria-live="polite" hidden></p>
+      <div class="bar">
+        <div class="filters">
+          <select id="platform" aria-label="筛选平台"><option value="">全部平台</option></select>
+          <select id="person" aria-label="筛选人物"><option value="">全部人物</option></select>
+          <select id="kind" aria-label="筛选媒体"><option value="">全部影像</option><option value="video">视频</option><option value="photo">图片</option></select>
+          <select id="status" aria-label="筛选状态"><option value="">全部状态</option></select>
+          <button id="reset" type="button">重置</button>
+        </div>
+        <time id="date" class="date"></time>
+      </div>
+      <div class="directory"><h2>线索清单</h2><span id="count" aria-live="polite"></span></div>
+      <div id="records"></div>
+      <p id="empty" hidden></p>
+      <details class="helper"><summary id="search-title">检索记录</summary><div id="searches"></div></details>
+    </section>
+    <footer>
+      <p>采样仅涵盖网页可见的部分文字留言。采样总数包含读到的楼中楼回复，与原访客首屏比较时只计算同一作品的一级评论。没人提出质疑，也不能证明视频真实。</p>
+      <p>这里只展示留言统计。作品发布者与出镜人的关系尚未核实，可通过原帖链接查看公开内容。</p>
+    </footer>
+    <noscript>请启用 JavaScript 后读取采样结果。</noscript>
+  </main>
+  <script>
+    'use strict'
+    const $=s=>document.querySelector(s)
+    const statuses=['有比较意见','评论有疑点','仅其他评论','未读到正文','原帖无评论','本人发布','重复影像','反差原因不明']
+    const metrics={total:'影像记录',readable:'读到评论的帖',sampled:'采样留言',comparisons:'外形比较留言',issues:'影像质疑留言',duplicates:'重复影像'}
+    function node(tag,text,cls){
+      const item=document.createElement(tag)
+      if(text!=null) item.textContent=text
+      if(cls) item.className=cls
+      return item
+    }
+    function link(raw,label){
+      try{
+        const url=new URL(raw)
+        const hostOK=url.hostname==='www.douyin.com'||/(^|\.)(bilibili\.com|flickr\.com|wikimedia\.org)$/.test(url.hostname)
+        if(!hostOK||url.protocol!=='https:'||url.username||url.password||url.port) return null
+        const anchor=node('a',label+' ↗')
+        anchor.href=url.href
+        anchor.target='_blank'
+        anchor.rel='noopener noreferrer'
+        return anchor
+      }catch{return null}
+    }
+    const date=value=>value?String(value).slice(0,10):'未知'
+    const count=value=>Number.isSafeInteger(value)?value+' 条':'未知'
+    const withReplies=c=>Number.isSafeInteger(c?.roots)&&Number.isSafeInteger(c.replies)&&(c.replyLimit>0||c.replies>0)
+    const breakdown=c=>'一级评论 '+count(c.roots)+' · 楼中楼 '+count(c.replies)
+    const classified=review=>['fits','attributed','unattributed'].every(key=>Number.isSafeInteger(review?.[key]))
+    const reviewParts=review=>['明确贴合 '+count(review.fits),'将显著反差归因于本人修饰 '+count(review.attributed),'反差原因不明 '+count(review.unattributed)]
+    function reviewSummary(stats){
+      const bar=$('#review-summary')
+      bar.replaceChildren()
+      bar.hidden=!classified(stats)
+      if(bar.hidden) return
+      const [fit,attributed,unattributed]=reviewParts(stats)
+      const usable=node('p'),uncertain=node('p',null,'unattributed')
+      usable.append(node('strong','可用比较 '+count(stats.comparisons)),node('small',fit+' · '+attributed))
+      uncertain.append(node('strong',unattributed),node('small','留言未说清反差是否来自本人修饰，不计入定档。'))
+      bar.append(usable,uncertain)
+    }
+    const countedRows=records=>records.filter(r=>r.status!=='本人发布'&&r.status!=='重复影像'&&r.commentsRead>0)
+    function versionSummary(active,batches){
+      const bar=$('#version-summary')
+      bar.replaceChildren()
+      bar.hidden=true
+      const current=batches.find(b=>b.label==='含楼中楼')
+      const old=batches.find(b=>b.label==='改进前')
+      if(!current||!old||![current,old].includes(active)||!classified(current.stats)||old.stats?.sampled!==current.stats.sampled) return
+      bar.append('同批 '+count(current.stats.sampled)+'留言 · 改进前识别出比较留言 ',node('strong',count(old.stats.comparisons)),
+        ' · 新版可用比较 ',node('strong',count(current.stats.comparisons)))
+      const replies=batch=>countedRows(batch.records).reduce((sum,r)=>sum+r.commentReview?.replyComparisons,0)
+      const before=replies(old),after=replies(current)
+      if(Number.isSafeInteger(before)&&Number.isSafeInteger(after)){
+        bar.append(' · 其中楼中楼比较 ',node('strong',count(before)),' → ',node('strong',count(after)))
+      }
+      bar.hidden=false
+    }
+    function reviewStats(review){
+      const parts=classified(review)?['可用比较 '+count(review.comparisons),...reviewParts(review)]:['外形比较 '+count(review.comparisons)]
+      return [...parts,'影像质疑 '+count(review.issues)]
+    }
+    function replyStats(get){
+      const replies={comparisons:get('replyComparisons'),issues:get('replyIssues'),fits:get('replyFits'),
+        attributed:get('replyAttributed'),unattributed:get('replyUnattributed')}
+      return ['有父评可参考 '+count(get('contextualReplies')),...reviewStats(replies)]
+    }
+    function sampleLabel({collection,commentReview,platform}){
+      const method=commentReview?.method||''
+      if(method.includes('快照')) return '快照节选'
+      if(withReplies(collection)) return '含楼中楼 · 共'
+      if(collection?.mode==='signed-in'||method.includes('登录后网页滚动')) return '登录采样'
+      if(collection?.mode==='guest'||method.includes('访客网页滚动')) return collection?.rounds===0?'访客采样':'访客滚动'
+      return platform==='抖音'?'网页首屏':'采样'
+    }
+    function difference({collection,commentsRead}){
+      const baseline=collection?.baseline
+      if(!Number.isSafeInteger(baseline)||!Number.isSafeInteger(commentsRead)) return ''
+      const roots=collection.roots??(collection.replies==null?commentsRead:null)
+      if(!Number.isSafeInteger(roots)) return ''
+      const delta=roots-baseline
+      const prefix=withReplies(collection)?'一级评论':''
+      if(!delta) return prefix+'与原访客首屏持平'
+      return prefix+'比原访客首屏'+(delta>0?'多 ':'少 ')+count(Math.abs(delta))
+    }
+    function details(record){
+      const el=node('details'),facts=node('div',null,'facts'),dl=node('dl')
+      const {event,eventDate,license,commentCount,commentsRead,originId,sourceGroup,notes}=record
+      const shown=commentCount==null?'平台总数未知':'平台显示 '+count(commentCount)
+      const read=commentsRead==null?'未获取评论':'实际读到 '+count(commentsRead)
+      const review=record.commentReview
+      const threaded=withReplies(record.collection)
+      if(review?.engine) dl.append(node('dt','评论分析'),node('dd',review.engine))
+      if(review?.method) dl.append(node('dt','采样方式'),node('dd',!threaded&&record.collection?.rounds===0?sampleLabel(record)+' · 仅读到首屏':review.method))
+      dl.append(node('dt','评论情况'),node('dd',shown+'，'+read))
+      if(record.collection){
+        const {baseline,firstScreen,rounds,limit,stop,expansions,replyLimit,replyStop}=record.collection
+        if(threaded) dl.append(node('dt','采样构成'),node('dd',breakdown(record.collection)))
+        const before=Number.isSafeInteger(baseline)?'原访客首屏 '+count(baseline):'无原访客首屏数据'
+        dl.append(node('dt','首屏对照'),node('dd',before+'，本次首屏 '+count(firstScreen)))
+        const steps=[]
+        if(Number.isSafeInteger(rounds)) steps.push('滚动 '+rounds+' 轮')
+        if(Number.isSafeInteger(limit)) steps.push('上限 '+count(limit))
+        if(steps.length) dl.append(node('dt',threaded?'一级采样':'采样过程'),node('dd',steps.join('，')))
+        if(stop) dl.append(node('dt',threaded?'停止滚动':'停止原因'),node('dd',stop))
+        if(threaded){
+          dl.append(node('dt','回复采样'),node('dd','展开 '+expansions+' 次，每帖回复上限 '+count(replyLimit)))
+          if(replyStop) dl.append(node('dt','停止展开'),node('dd',replyStop))
+        }
+      }
+      if(review && commentsRead>0){
+        dl.append(node('dt','留言内容'),node('dd',reviewStats(review).join(' · ')))
+        if(threaded) dl.append(node('dt','其中回复'),node('dd',replyStats(key=>review[key]).join(' · ')))
+        const flags=(review.flags||[]).filter(f=>f?.label).map(f=>f.label+' '+count(f.count))
+        if(flags.length) dl.append(node('dt','疑点分类'),node('dd',flags.join(' · ')))
+      }
+      for(const [key,value] of [
+        ['活动',event],['活动日期',date(eventDate)],['来源组',sourceGroup],
+        
+      ]) dl.append(node('dt',key),node('dd',value||'未知'))
+      if(record.duration) dl.append(node('dt','视频时长'),node('dd',record.duration+' 秒'))
+      const related=link(record.relatedUrl,'查看疑似同源投稿')
+      if(related){
+        const ref=node('dd')
+        ref.append(related)
+        dl.append(node('dt','对照',null),ref)
+      }
+      facts.append(dl)
+      if(notes?.length){
+        const ul=node('ul')
+        for(const note of notes) ul.append(node('li',note))
+        facts.append(ul)
+      }
+      el.append(node('summary','核查细节'),facts)
+      return el
+    }
+    function article(record){
+      const el=node('article')
+      const {person,kind,sourceGroup,title,platform,publishedAt,author,url,originUrl,status,reasons}=record
+      const id=node('div',null,'identity'),type=node('div',null,'type')
+      type.append(node('b',sourceGroup||'—'),node('span',kind==='photo'?'图片':'视频'))
+      id.append(node('div',person,'person'),type)
+      const copy=node('div',null,'copy'),by=node('div',null,'by')
+      if(record.topic) by.append(node('span',record.topic))
+      for(const field of [platform||'平台未知',author||'发布者未知',publishedAt&&date(publishedAt)]) if(field) by.append(node('span',field))
+      if(record.commentsRead>0||record.collection&&record.commentsRead===0)
+        by.append(node('span',sampleLabel(record)+' '+count(record.commentsRead)))
+      if(withReplies(record.collection)) by.append(node('span',breakdown(record.collection)))
+      const change=difference(record)
+      if(change) by.append(node('span',change,'delta'))
+      copy.append(node('h3',title||'无标题'),by)
+      const review=record.commentReview
+      if(classified(review)&&(review.comparisons||review.unattributed)){
+        const line=node('p',null,'review-line')
+        const [fit,attributed,unknown]=reviewParts(review)
+        line.append(node('span',fit),node('span',attributed))
+        if(review.unattributed) line.append(node('span',unknown+' · 不计入定档','unattributed'))
+        copy.append(line)
+      }
+      if(reasons?.length) copy.append(node('p',reasons.join(' · '),'reason'))
+      const actions=node('div',null,'actions'),links=node('div',null,'links')
+      const original=link(originUrl,'原帖'),source=link(url,'来源页')
+      if(original) links.append(original)
+      if(source && source.href!==original?.href) links.append(source)
+      actions.append(node('span',status,'stamp state'+statuses.indexOf(status)),links)
+      el.append(id,copy,actions,details(record))
+      return el
+    }
+    function samplingSummary(records){
+      const bar=$('#sampling-summary')
+      bar.replaceChildren()
+      bar.hidden=true
+      const rows=countedRows(records)
+      if(!rows.length||!rows.every(r=>r.collection?.mode==='signed-in'&&Number.isSafeInteger(r.collection.firstScreen))) return
+      const before=rows.every(r=>Number.isSafeInteger(r.collection.baseline))
+      const sum=fn=>rows.reduce((n,r)=>n+fn(r),0)
+      bar.append(node('strong',rows.length+' 条视频对照'))
+      if(before) bar.append(node('span','访客首屏 '+count(sum(r=>r.collection.baseline))))
+      bar.append(node('span','登录首屏 '+count(sum(r=>r.collection.firstScreen))))
+      const threaded=rows.some(r=>withReplies(r.collection))
+      if(threaded){
+        const label=rows.some(r=>r.collection.rounds>0)?'滚动后一级评论 ':'一级评论 '
+        bar.append(node('strong',label+count(sum(r=>r.collection.roots??r.commentsRead))),
+          node('strong','楼中楼 '+count(sum(r=>r.collection.replies??0))))
+      }else if(rows.some(r=>r.collection.rounds>0)){
+        bar.append(node('strong','滚动后 '+count(sum(r=>r.collection.roots??r.commentsRead))))
+      }
+      const capped=rows.filter(r=>r.collection.stop==='达到采样上限').length
+      if(capped) bar.append(node('span',capped+' 条视频达到'+(threaded?'一级评论':'')+'采样上限'))
+      if(threaded){
+        const replyBar=node('span',null,'reply-summary')
+        replyBar.append(node('strong','楼中楼回复'))
+        for(const fact of replyStats(key=>sum(r=>r.commentReview?.[key]))) replyBar.append(node('span',fact))
+        bar.append(replyBar)
+      }
+      bar.hidden=false
+    }
+    function render(data,batches){
+      const {records,searches,stats,checkedAt,errors}=data
+      if(!Array.isArray(records)||!Array.isArray(searches)||!stats||!Array.isArray(errors)) throw Error()
+      for(const id of ['#metrics','#warning','#searches']) $(id).replaceChildren()
+      $('#warning').hidden=true
+      versionSummary(data,batches)
+      reviewSummary(stats)
+      samplingSummary(records)
+      for(const id of ['#person','#status','#platform','#kind']){
+        $(id).selectedIndex=0
+        if(id!=='#kind') $(id).options.length=1
+      }
+      for(const [key,label] of Object.entries(metrics)){
+        const group=node('div')
+        group.append(node('dt',key==='comparisons'&&classified(stats)?'可用比较':label),node('dd',stats[key]??'—'))
+        $('#metrics').append(group)
+      }
+      if(checkedAt&&Number.isFinite(Date.parse(checkedAt))){
+        $('#date').dateTime=checkedAt
+        $('#date').textContent='采样时间 · '+new Date(checkedAt).toLocaleString('zh-CN',{hour12:false,timeZone:'Asia/Shanghai'})+' 北京时间'
+      }
+      if(errors.length){
+        const alert=$('#warning')
+        const notice=node('details')
+        notice.open=errors.length<=2
+        notice.append(node('summary','有 '+errors.length+' 项采集未完成'))
+        for(const err of errors){
+          const item=node('p', [err.person,err.message].filter(Boolean).join(' · '))
+          const url=link(err.url,'查看出处')
+          if(url) item.append(' ',url)
+          notice.append(item)
+        }
+        alert.append(notice)
+        alert.hidden=false
+      }
+      $('#search-title').textContent='检索记录 · '+searches.length+' 项'
+      $('#search-title').parentElement.hidden=!searches.length
+      for(const {query,url,person,found} of searches){
+        const row=node('div',null,'listing')
+        const label=[person,query].filter(Boolean).join(' · ')
+        row.append(link(url,label)??node('span',label),node('span','找到 '+count(found)))
+        $('#searches').append(row)
+      }
+      const platforms=new Set(records.map(r=>r.platform).filter(Boolean))
+      if(platforms.delete('抖音')) $('#platform').add(new Option('抖音','抖音'))
+      for(const platform of platforms) $('#platform').add(new Option(platform,platform))
+      for(const person of new Set(records.map(r=>r.person).filter(Boolean))) $('#person').add(new Option(person,person))
+      for(const status of statuses){
+        if(status==='反差原因不明'&&!classified(stats)&&!records.some(r=>r.status===status)) continue
+        $('#status').add(new Option(status,status))
+      }
+      const filters=[$('#platform'),$('#person'),$('#kind'),$('#status')]
+      function filter(){
+        const selected=records.filter(r=>filters.every(f=>!f.value || f.value===r[f.id]))
+        $('#records').replaceChildren(...selected.map(article))
+        $('#count').textContent='显示 '+selected.length+' / '+records.length+' 条'
+        $('#empty').hidden=!!selected.length
+        $('#empty').textContent=records.length?'没有符合条件的线索，请调整筛选。':'本次未取得影像记录。'
+      }
+      filters.forEach(f=>f.onchange=filter)
+      $('#reset').onclick=()=>{filters.forEach(f=>f.value='');filter()}
+      filter()
+      $('#body').hidden=false
+    }
+    async function load(){
+      try{
+        const response=await fetch('discover.json',{cache:'no-store'})
+        if(!response.ok) throw Error()
+        const report=await response.json()
+        const batches=[report,...(report.alternatives||[])]
+        if(batches.length>1){
+          const menu=$('#batches')
+          const choices=batches.map((batch,i)=>{
+            const button=node('button',batch.label)
+            button.setAttribute('aria-pressed',String(i===0))
+            button.onclick=()=>{
+              choices.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+              render(batch,batches)
+            }
+            return button
+          })
+          menu.append(...choices,node('span','同一批留言，切换查看改进前后的结果。'))
+          menu.hidden=false
+        }
+        render(report,batches)
+      }catch{
+        $('#warning').textContent='未能读取采样记录，请稍后重新加载。'
+        $('#warning').hidden=false
+      }finally{$('#message').hidden=true}
+    }
+    load()
+  </script>
+</body>
+</html>
