@@ -95,21 +95,20 @@
     .portrait{display:block;width:76px;height:76px;flex:none;border-radius:50%;overflow:hidden;border:1px solid #3c291c3d;background:#e1d8c6}
     .identity b{display:block;font-size:clamp(17px,1.45vw,20px);line-height:1.35;overflow-wrap:anywhere}
     .identity small{display:block;margin-top:4px}
-    .tags{flex-wrap:wrap;gap:8px;min-width:0;padding:1px 3px 3px 1px;text-align:left}
+    .tags{flex-wrap:wrap;gap:6px;min-width:0;text-align:left}
     .tag{
-      --paint:#ffde80;--print:#5c340a;
-      display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:3px 8px 4px;
-      background:var(--paint);color:var(--print);border:1px solid;border-radius:3px;
-      box-shadow:1px 1.5px 0 currentColor;transform:skewX(-5deg);
-      font:900 15px/1.3 "Jianying Tag Serif","Noto Serif SC","Songti SC",STSong,SimSun,serif;
+      --paint:#f1e7cf;--print:#785e31;
+      display:inline-flex;align-items:center;gap:3px;max-width:100%;padding:2px 6px;
+      background:var(--paint);color:var(--print);border-radius:3px;
+      font:900 13px/1.4 "Jianying Tag Serif","Noto Serif SC","Songti SC",STSong,SimSun,serif;
       overflow-wrap:anywhere
     }
-    .tag .icon{width:1em;height:1em;fill:currentColor;fill-rule:evenodd;stroke:none}
-    .tag[data-ink="rose"]{--paint:#ffb9c2;--print:#782038}
-    .tag[data-ink="iris"]{--paint:#d7c5ff;--print:#492777}
-    .tag[data-ink="blue"]{--paint:#a9d9fc;--print:#143f72}
-    .tag[data-ink="mint"]{--paint:#9de2cc;--print:#104e43}
-    .tag[data-ink="orange"]{--paint:#ffc18b;--print:#772c0e}
+    .tag .icon{width:.85em;height:.85em;opacity:.78;fill:currentColor;fill-rule:evenodd;stroke:none}
+    .tag[data-ink="rose"]{--paint:#f3e1df;--print:#8b505e}
+    .tag[data-ink="iris"]{--paint:#ebe4ef;--print:#705980}
+    .tag[data-ink="blue"]{--paint:#e0e9ef;--print:#46647a}
+    .tag[data-ink="mint"]{--paint:#dfece4;--print:#426c5d}
+    .tag[data-ink="orange"]{--paint:#f4e4d5;--print:#89573c}
     .heat{font:bold 23px/1 var(--serif);white-space:nowrap}
     .heat small{color:var(--ink);font:bold 14px/1 var(--sans);padding-left:2px}
     .heat .icon{height:17px;width:15px;stroke:none;fill:var(--red);margin-right:3px;vertical-align:baseline}
@@ -218,9 +217,6 @@
     .body-text p{font-size:14px;line-height:1.75;margin-bottom:14px}
     .body-text p:last-child{margin-bottom:0}
     #guide-rules p:last-child{margin-bottom:14px}
-    @media(min-width:1041px) and (max-width:1200px){
-      .tag{font-size:14px;padding-inline:5px;gap:3px}
-    }
     @media(max-width:1040px){
       .wrap{width:94%}
       .grid{grid-template-columns:7% 24% 19% 17% 16% 17%}
@@ -231,8 +227,7 @@
       .thumb{width:36px;height:45px}
       .judge{gap:3px}
       .judge .seal{width:76px;font-size:17px;height:34px}
-      .tags{gap:6px}
-      .tag{font-size:13px;gap:3px;padding:2px 5px 3px}
+      .tag{font-size:12px;padding-inline:5px}
       .film{gap:4px;padding:14px 6px}
     }
     @media(max-width:900px){
@@ -240,7 +235,7 @@
       .has-sort #coverage{border:0;padding:0}
     }
     @media(max-width:830px){
-      .tag{font-size:12px;gap:2px;padding-inline:3px}
+      .tag{gap:2px;padding-inline:3px}
       .ribbon:not(.proofs) p .note{display:none}
       .filters{flex-direction:column}
       #grades{justify-content:space-between}
@@ -307,8 +302,8 @@
       .portrait{width:clamp(56px,17vw,80px);height:auto;aspect-ratio:1}
       .person .portrait{grid-area:1/2/4/3;align-self:center}
       .identity b{font-size:17px}
-      .tags{grid-area:2/2/3/3;gap:5px 6px}
-      .tag{padding:1px 4px 2px;box-shadow:1px 1px 0 currentColor}
+      .tags{grid-area:2/2/3/3;gap:4px}
+      .tag{font-size:11px;padding:1px 4px}
       .heat{grid-area:1/3/2/4;font-size:18px;align-self:end}
       .judge{grid-area:2/3/4/4;min-height:42px}
       .judge .seal{height:32px;width:66px;font-size:16px}
@@ -372,7 +367,7 @@
       .judge .icon{display:none}
       .identity div,.tags,.stills{margin-left:calc(clamp(56px,17vw,80px) + 6px)}
       .identity b{font-size:15px}
-      .tag{font-size:11px;padding-inline:3px}
+      .tag{padding-inline:3px}
       .heat{font-size:16px}
       .heat .icon{width:10px}
       .stills small{font-size:10px}
